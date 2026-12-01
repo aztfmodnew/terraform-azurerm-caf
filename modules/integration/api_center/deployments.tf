@@ -10,23 +10,32 @@ resource "azapi_resource" "deployments" {
       try(each.value.title, null) == null ? {} : { title = each.value.title },
       try(each.value.description, null) == null ? {} : { description = each.value.description },
       try(each.value.environment_id, null) == null && try(each.value.environment, null) == null ? {} : {
-        environmentId = coalesce(
+        environmentId = format("/%s", trimprefix(coalesce(
           try(replace(each.value.environment_id, "/^.*\\/providers\\/Microsoft\\.ApiCenter\\/services\\/[^/]+\\//", ""), null),
           try(replace(each.value.environment.id, "/^.*\\/providers\\/Microsoft\\.ApiCenter\\/services\\/[^/]+\\//", ""), null),
           try(replace(azapi_resource.environments["${each.value.workspace_key}/${each.value.environment.key}"].id, "/^.*\\/providers\\/Microsoft\\.ApiCenter\\/services\\/[^/]+\\//", ""), null)
-        )
+        ), "/"))
       },
       try(each.value.definition_id, null) == null && try(each.value.definition, null) == null ? {} : {
-        definitionId = coalesce(
+        definitionId = format("/%s", trimprefix(coalesce(
           try(replace(each.value.definition_id, "/^.*\\/providers\\/Microsoft\\.ApiCenter\\/services\\/[^/]+\\//", ""), null),
           try(replace(each.value.definition.id, "/^.*\\/providers\\/Microsoft\\.ApiCenter\\/services\\/[^/]+\\//", ""), null),
           try(replace(azapi_resource.definitions["${each.value.api_key}/${each.value.definition.version_key}/${each.value.definition.key}"].id, "/^.*\\/providers\\/Microsoft\\.ApiCenter\\/services\\/[^/]+\\//", ""), null)
-        )
+        ), "/"))
       },
       try(each.value.state, null) == null ? {} : { state = each.value.state },
       try(each.value.server, null) == null ? {} : {
         server = {
-          runtimeUri = each.value.server.runtime_uris
+          runtimeUri = each.value.server.api_management == null ? each.value.server.runtime_uris : (
+            each.value.server.runtime_uris != null ? each.value.server.runtime_uris : [
+              join("/", compact([
+                trimsuffix(var.remote_objects.api_management[
+                  coalesce(each.value.server.api_management.lz_key, var.client_config.landingzone_key)
+                ][each.value.server.api_management.key].gateway_url, "/"),
+                trim(each.value.server.api_management.path, "/")
+              ]))
+            ]
+          )
         }
       },
       try(each.value.custom_properties, null) == null ? {} : { customProperties = each.value.custom_properties }

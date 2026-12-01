@@ -62,6 +62,8 @@ locals {
     ] : item.key => item
   }
 
+  resolved_workspaces = merge(azapi_resource.workspaces, data.azapi_resource.workspaces)
+
   environments = {
     for item in flatten([
       for workspace_key, workspace in local.workspaces : [

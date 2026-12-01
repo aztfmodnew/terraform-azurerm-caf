@@ -80,7 +80,19 @@ variable "signalr_services" {
 }
 
 variable "api_management" {
-  description = "Map of business-keyed settings for APIM service instances, including service tier, publisher information, networking, managed identities and endpoints. Each value follows modules/apim/api_management/variables.tf. Defaults to an empty map, which creates none."
+  description = <<DESCRIPTION
+Map of business-keyed APIM service settings. Defaults to an empty map.
+Each value follows modules/apim/api_management/variables.tf. The root composition
+also supports internal_gateway_private_dns (Optional object), omitted by default:
+- ttl (Optional number): DNS TTL in seconds; defaults to 300.
+- vnet_links (Optional map): business-keyed links accepting virtual_network_id
+  (takes precedence) or vnet_key and optional lz_key (current zone by default).
+Requires virtual_network_type = "Internal". Creates a private zone for the actual
+generated gateway hostname, an apex (@) A record for its private IPs, and the
+requested links with auto-registration disabled. Never create an azure-api.net
+apex zone. Omission creates no DNS resources. Custom domains,
+management, developer portal, and regional gateway records are not configured.
+DESCRIPTION
   type = map(object({
     name                = string
     publisher_name      = string
@@ -148,6 +160,14 @@ variable "api_management" {
     }))
     public_network_access_enabled = optional(bool, true)
     virtual_network_type          = optional(string, "None")
+    internal_gateway_private_dns = optional(object({
+      ttl = optional(number, 300)
+      vnet_links = optional(map(object({
+        virtual_network_id = optional(string)
+        vnet_key           = optional(string)
+        lz_key             = optional(string)
+      })), {})
+    }))
     virtual_network_configuration = optional(object({
       subnet_id  = optional(string)
       lz_key     = optional(string)
@@ -1218,7 +1238,35 @@ DESCRIPTION
 }
 
 variable "api_management_api_policy" {
-  description = "Map of business-keyed settings for API-scope XML policies, supplied inline or through a publicly accessible policy document. Each value follows modules/apim/api_management_api_policy/variables.tf. Defaults to an empty map, which creates none."
+  description = <<DESCRIPTION
+  Map of business-keyed API-scope policies. Defaults to an empty map.
+  Each policy supports:
+  - api - (Optional object) API reference. name is a direct name; key and
+    optional lz_key select a CAF API. id is retained as reference metadata.
+  - api_management - (Optional object) Service reference. name is a direct
+    name; key and optional lz_key select a CAF service. id is metadata.
+  - resource_group - (Optional object) Resource group reference. name is a
+    direct name; key and optional lz_key select a CAF group. id is metadata.
+    For these references, direct names take precedence and lz_key defaults to
+    the current landing zone.
+  - xml_content - (Optional string) Inline policy XML. Supply this, xml_link,
+    or opt in to the standard generated policy.
+  - xml_link - (Optional string) Public URL of the policy XML.
+  - caf_policy_references - (Optional object) Newly introduced opt-in standard
+    generated policy, not an established legacy pattern. Used only when both
+    xml_content and xml_link are absent or null:
+    - policy_fragment_key - (Optional string) Key in api_management_policy_fragment.
+      Includes the fragment using its actual module name output.
+    - backend_pool_key - (Optional string) Key in api_management_backend_pool.
+      Selects the backend using its actual module name output.
+    The envelope has inbound base then the selected fragment/backend, backend
+    forward-request timeout 120, and outbound/on-error base. At least one selector
+    must be non-null. Keys are local; missing keys fail resolution.
+    Explicit xml_content or xml_link takes precedence over references and passes
+    through unchanged, without resolving those keys.
+  - timeouts - (Optional object) create, read, update, and delete duration
+    strings; omitted values use provider defaults.
+DESCRIPTION
   type = map(object({
     api = optional(object({
       id     = optional(string)
@@ -1240,6 +1288,10 @@ variable "api_management_api_policy" {
     }))
     xml_content = optional(string)
     xml_link    = optional(string)
+    caf_policy_references = optional(object({
+      policy_fragment_key = optional(string)
+      backend_pool_key    = optional(string)
+    }))
     timeouts = optional(object({
       create = optional(string)
       read   = optional(string)

@@ -38,6 +38,18 @@ module "caf" {
 }
 ```
 
+## Complete AI Gateway composition
+
+[`ai_gateway/100-core`](./ai_gateway/100-core) composes the existing Foundry,
+networking, APIM, observability, Event Hubs, Cosmos DB/Logic App host, and API
+Center modules into one mockable end-to-end graph. It contains infrastructure
+only: no application or Logic App workflow code is deployed. It uses classic
+internal APIM injection and hostname-scoped private gateway DNS (not an
+`azure-api.net` apex zone) to reach private Foundry. `Developer_1` is dev/test
+only, with no SLA. It requires approved publisher/JWT/runtime inputs and is
+excluded from real-apply scenario matrices. Its mock-only workflow also runs
+the APIM policy and existing API Center contracts.
+
 You can [find here a minimal example](./standalone.md)
 
 ### Run all the examples in this library

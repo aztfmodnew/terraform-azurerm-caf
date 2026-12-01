@@ -1,5 +1,5 @@
 resource "azapi_resource" "workspaces" {
-  for_each = local.workspaces
+  for_each = { for key, workspace in local.workspaces : key => workspace if workspace.create }
 
   type      = "Microsoft.ApiCenter/services/workspaces@2024-03-01"
   name      = azurecaf_name.workspaces[each.key].result
@@ -27,12 +27,30 @@ resource "azapi_resource" "workspaces" {
   }
 }
 
+// API Center owns its singleton default workspace. Read it without adopting
+// its lifecycle or applying CAF naming to the literal Azure resource name.
+data "azapi_resource" "workspaces" {
+  for_each = { for key, workspace in local.workspaces : key => workspace if !workspace.create }
+
+  type                   = "Microsoft.ApiCenter/services/workspaces@2024-03-01"
+  name                   = each.value.name
+  parent_id              = local.service_id
+  response_export_values = ["properties"]
+
+  dynamic "timeouts" {
+    for_each = try(each.value.timeouts, null) == null ? [] : [each.value.timeouts]
+    content {
+      read = try(timeouts.value.read, null)
+    }
+  }
+}
+
 resource "azapi_resource" "environments" {
   for_each = local.environments
 
   type      = "Microsoft.ApiCenter/services/workspaces/environments@2024-03-01"
   name      = azurecaf_name.environments[each.key].result
-  parent_id = azapi_resource.workspaces[each.value.workspace_key].id
+  parent_id = local.resolved_workspaces[each.value.workspace_key].id
 
   body = {
     properties = merge(
@@ -85,7 +103,7 @@ resource "azapi_resource" "apis" {
 
   type      = "Microsoft.ApiCenter/services/workspaces/apis@2024-03-01"
   name      = azurecaf_name.apis[each.key].result
-  parent_id = azapi_resource.workspaces[each.value.workspace_key].id
+  parent_id = local.resolved_workspaces[each.value.workspace_key].id
 
   body = {
     properties = merge(
