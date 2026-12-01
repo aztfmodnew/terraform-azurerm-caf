@@ -1,5 +1,8 @@
 {
   "config_files": [
-    "ai_gateway/100-core"
+    "ai_gateway/100-core",
+    "ai_services/400-ai-gateway-usage-data",
+    "apim/400-ai-gateway-routing",
+    "apim/500-ai-gateway-api-center-access-contract"
   ]
 }
