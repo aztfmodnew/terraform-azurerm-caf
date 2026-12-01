@@ -11,6 +11,7 @@ module "api_center" {
     api_centers        = merge(lookup(var.remote_objects, "api_center", {}), lookup(var.remote_objects, "api_centers", {}))
     resource_groups    = local.combined_objects_resource_groups
     managed_identities = local.combined_objects_managed_identities
+    api_management     = local.combined_objects_api_management
   }
 }
 

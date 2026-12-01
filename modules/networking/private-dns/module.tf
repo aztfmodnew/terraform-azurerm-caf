@@ -7,7 +7,8 @@ resource "azurerm_private_dns_zone" "private_dns" {
 
 
 resource "azurerm_private_dns_a_record" "a_records" {
-  for_each = try(var.records.a_records, {})
+  # Preserve static keys with computed IPs, including the legacy null records input.
+  for_each = lookup(merge({}, var.records), "a_records", {})
 
   name                = each.value.name
   private_dns_zone_id = azurerm_private_dns_zone.private_dns.id

@@ -15,7 +15,7 @@ resource "azurecaf_name" "service" {
 }
 
 resource "azurecaf_name" "workspaces" {
-  for_each = local.workspaces
+  for_each = { for key, workspace in local.workspaces : key => workspace if workspace.create }
 
   name          = each.value.name
   resource_type = "azurerm_resource_group"

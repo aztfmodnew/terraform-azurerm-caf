@@ -26,9 +26,9 @@ output "identity" {
 output "workspaces" {
   description = "Workspace IDs and metadata keyed by nested business key."
   value = {
-    for key, resource in azapi_resource.workspaces : key => {
+    for key, resource in local.resolved_workspaces : key => {
       id         = resource.id
-      name       = azurecaf_name.workspaces[key].result
+      name       = resource.name
       properties = try(resource.output.properties, null)
     }
   }
@@ -79,12 +79,13 @@ output "definitions" {
 }
 
 output "deployments" {
-  description = "API deployment IDs keyed by workspace/API/deployment."
+  description = "API deployment IDs, configured runtime URIs, and metadata keyed by workspace/API/deployment."
   value = {
     for key, resource in azapi_resource.deployments : key => {
-      id         = resource.id
-      name       = azurecaf_name.deployments[key].result
-      properties = try(resource.output.properties, null)
+      id           = resource.id
+      name         = azurecaf_name.deployments[key].result
+      properties   = try(resource.output.properties, null)
+      runtime_uris = try(resource.body.properties.server.runtimeUri, null)
     }
   }
 }

@@ -46,8 +46,9 @@ integration = {
 
       workspaces = {
         default = {
-          name  = "default"
-          title = "Default"
+          create = false
+          name   = "default"
+          title  = "Default"
           environments = {
             production = {
               name  = "production"
@@ -87,6 +88,26 @@ integration = {
 
 ## Reference modes
 
+- workspace `create = false`: read an existing workspace by its literal `name`,
+  without CAF prefixes/random suffixes or independent create/delete ownership.
+  API Center supports a [single default workspace](https://learn.microsoft.com/azure/api-center/quickstart-bicep);
+  use `name = "default"` for this service-owned child, including when creating
+  the service in the same apply. The lookup depends on the selected service ID.
+  `title` remains required by the existing input contract but, like
+  `description`, is not applied in read mode; only `timeouts.read` is used.
+  Workspace outputs return the actual ID/name/properties, and all children
+  retain their nested business keys under that workspace.
+- Omitted or null workspace `create` retains the legacy `true` default, CAF
+  naming, and `azapi_resource.workspaces[key]` / `azurecaf_name.workspaces[key]`
+  addresses. This path does not bypass Azure's singleton limit: a second
+  workspace is rejected. Merely naming an owned resource `default` also fails
+  AzAPI's existing-resource check. No automatic migration is performed.
+  **Do not switch an already managed workspace to read mode without a reviewed
+  state migration**: doing so removes its managed resource and naming instances
+  from configuration and would propose deleting the workspace. New/read-mode
+  configurations instead add `data.azapi_resource.workspaces[key]`, which does
+  not delete the workspace on destroy. Existing valid state is unchanged when
+  the new option is omitted.
 - `resource_group`: direct `name`, local `key`, or remote `key` + `lz_key`.
 - `service`: direct `service_id`/`service.id`, or remote `service.key` +
   `lz_key`. When a direct service ID is computed during apply, set
@@ -96,10 +117,23 @@ integration = {
 - deployment `definition`: direct `definition_id`/`definition.id`, or local
   `api version key` + `definition key`.
 - Full ARM deployment references are normalized to the API Center-relative
-  form required by the stable deployment schema; already-relative values are
-  preserved.
+  form required by the stable deployment API, beginning with `/workspaces/`.
+  Relative inputs with or without the leading slash are accepted and emitted
+  with one leading slash. This corrects previously invalid deployment payloads
+  without changing resource addresses or runtime URL selection.
 - identity: direct `identity_ids`, local `managed_identity_keys`, or remote
   `managed_identities` with `key` and `lz_key`.
+- deployment `server`: explicit `runtime_uris`, or
+  `api_management = { key = "gateway", path = "ai" }` to append an API path to
+  the gateway's actual `gateway_url`. The CAF root passes its existing combined
+  `api_management` objects; direct module callers supply
+  `remote_objects.api_management[lz_key][key].gateway_url`. An omitted `lz_key`
+  selects the current landing zone; an omitted/empty path selects the gateway
+  base URL. Remote/data-source reference objects must include `gateway_url`;
+  IDs or names alone do not supply a runtime URL. Leading/trailing path slashes
+  are normalized. Explicit
+  `runtime_uris` always take precedence, including an empty list, allowing
+  custom hostnames without resolving a gateway reference.
 
 ## Identity
 
@@ -115,7 +149,7 @@ non-sensitive metadata.
 | `global_settings` | CAF naming, regions, and global tags. |
 | `client_config` | Landing-zone key and subscription ID. |
 | `settings` | Service, identity, workspace, catalog, deployment, and timeout maps. |
-| `remote_objects` | Resource groups, existing API Centers, and managed identities. |
+| `remote_objects` | Resource groups, existing API Centers, managed identities, and APIM gateways. |
 | `base_tags` | Base tags merged on the service. |
 
 All resources accept a `timeouts` object with optional `create`, `read`,
@@ -127,6 +161,8 @@ All resources accept a `timeouts` object with optional `create`, `read`,
 Outputs expose the service and all child IDs/names plus service identity
 metadata. No key, token, subscription credential, OpenAPI secret, or APIM
 subscription key is emitted.
+Deployment outputs also include `runtime_uris`, the configured URLs sent to
+API Center (available at plan time when the gateway URL is known).
 
 ## Integration notes
 
@@ -144,3 +180,19 @@ subscription key is emitted.
 
 See
 [`examples/apim/500-ai-gateway-api-center-access-contract`](../../../examples/apim/500-ai-gateway-api-center-access-contract).
+The composed gateway URL is demonstrated in
+[`examples/ai_gateway/100-core`](../../../examples/ai_gateway/100-core).
+
+## Focused validation
+
+From the repository root:
+
+```bash
+terraform -chdir=examples test -test-directory=tests/unit/integration/api_center -no-color
+terraform -chdir=examples test -test-directory=tests/unit/ai_gateway/core -var-file=ai_gateway/100-core/configuration.tfvars -no-color
+```
+
+These plan-only mock contracts cover catalog registration, generated runtime
+URLs with randomized CAF names, remote gateways, explicit URL precedence,
+existing workspace lookups, and unchanged legacy create-mode naming.
+They do not prove Azure deployment or private data-plane connectivity.

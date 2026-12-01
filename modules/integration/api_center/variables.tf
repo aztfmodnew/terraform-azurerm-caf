@@ -28,7 +28,20 @@ variable "settings" {
   deployment states are active or inactive. Specifications and metadata schemas
   contain inline string values. Direct environment_id and definition_id values
   or generated resource IDs are normalized to service-relative deployment
-  references. Undeclared attributes are discarded by this typed contract.
+  references beginning with /workspaces/. Relative inputs with or without the
+  leading slash are accepted. Undeclared attributes are discarded by this typed
+  contract.
+
+  Deployment server.runtime_uris accepts explicit runtime URLs. Alternatively,
+  server.api_management selects an APIM gateway by key and optional lz_key
+  (defaulting to the current landing zone), with an optional API path appended
+  to its gateway_url. Explicit runtime_uris take precedence, including an empty
+  list. The API path is supplied without an operation suffix.
+
+  Workspace create defaults to true, retaining CAF naming and resource ownership.
+  Set create = false with name = "default" to read the service-owned singleton
+  workspace by its literal name. In read mode title/description are not applied
+  and only timeouts.read is used; children remain managed by this module.
 DESCRIPTION
   type = object({
     name           = optional(string)
@@ -67,6 +80,7 @@ DESCRIPTION
       delete = optional(string)
     }))
     workspaces = optional(map(object({
+      create      = optional(bool, true)
       name        = string
       title       = string
       description = optional(string)
@@ -181,7 +195,12 @@ DESCRIPTION
           }))
           state = optional(string)
           server = optional(object({
-            runtime_uris = list(string)
+            runtime_uris = optional(list(string))
+            api_management = optional(object({
+              key    = string
+              lz_key = optional(string)
+              path   = optional(string, "")
+            }))
           }))
           custom_properties = optional(map(string))
           timeouts = optional(object({
@@ -209,6 +228,21 @@ DESCRIPTION
       }))
     })), {})
   })
+
+  validation {
+    condition = alltrue(flatten([
+      for workspace in values(var.settings.workspaces) : [
+        for api in values(workspace.apis) : [
+          for deployment in values(api.deployments) :
+          deployment.server == null ? true : (
+            deployment.server.runtime_uris != null ||
+            deployment.server.api_management != null
+          )
+        ]
+      ]
+    ]))
+    error_message = "A deployment server requires runtime_uris or an api_management gateway reference."
+  }
 
   validation {
     condition = (
@@ -354,7 +388,7 @@ DESCRIPTION
 }
 
 variable "remote_objects" {
-  description = "Combined resource groups, API Centers, and managed identities."
+  description = "Combined resource groups, API Centers, managed identities, and API Management gateways (including gateway_url), keyed by landing zone and business key."
   type        = any
   default     = {}
 }

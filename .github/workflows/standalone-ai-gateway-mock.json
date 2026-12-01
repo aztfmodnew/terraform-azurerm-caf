@@ -1,0 +1,5 @@
+{
+  "config_files": [
+    "ai_gateway/100-core"
+  ]
+}

@@ -1,6 +1,8 @@
 module "api_management" {
   source   = "./modules/apim/api_management"
   for_each = local.apim.api_management
+  # A subnet ID alone does not wait for its NSG association.
+  depends_on = [module.networking]
 
   global_settings = local.global_settings
   client_config   = local.client_config
@@ -24,6 +26,61 @@ module "api_management" {
 output "api_management" {
   value     = module.api_management
   sensitive = true
+}
+
+locals {
+  api_management_internal_gateway_dns = {
+    for key, settings in local.apim.api_management : key => settings.internal_gateway_private_dns
+    if try(settings.internal_gateway_private_dns, null) != null
+  }
+  api_management_internal_gateway_dns_links = {
+    for key, settings in local.api_management_internal_gateway_dns : key => {
+      for link_key, link in try(settings.vnet_links, {}) : link_key => {
+        name = link_key
+        virtual_network_id = coalesce(
+          try(link.virtual_network_id, null),
+          try(local.combined_objects_networking[coalesce(try(link.lz_key, null), local.client_config.landingzone_key)][link.vnet_key].id, null)
+        )
+        registration_enabled = false
+      }
+    }
+  }
+}
+
+module "api_management_internal_gateway_dns" {
+  source   = "./modules/networking/private-dns"
+  for_each = local.api_management_internal_gateway_dns
+
+  # A service-host zone must not shadow the shared azure-api.net domain.
+  # Do not merge these zones into combined_objects_private_dns: APIM consumes it.
+  global_settings = local.global_settings
+  client_config   = local.client_config
+  name            = trimsuffix(trimprefix(module.api_management[each.key].gateway_url, "https://"), "/")
+  resource_group  = { name = module.api_management[each.key].resource_group_name }
+  base_tags       = false
+  records = {
+    a_records = {
+      gateway = {
+        name    = "@"
+        ttl     = coalesce(try(each.value.ttl, null), 300)
+        records = module.api_management[each.key].private_ip_addresses
+      }
+    }
+  }
+  vnet_links = local.api_management_internal_gateway_dns_links[each.key]
+}
+
+output "api_management_internal_gateway_dns" {
+  value       = { for key, dns in module.api_management_internal_gateway_dns : key => dns.a.gateway }
+  description = "Opt-in internal gateway DNS records, keyed by API Management service key."
+
+  precondition {
+    condition = alltrue([
+      for key, settings in local.api_management_internal_gateway_dns :
+      try(local.apim.api_management[key].virtual_network_type, "None") == "Internal"
+    ])
+    error_message = "internal_gateway_private_dns requires virtual_network_type = Internal."
+  }
 }
 
 module "api_management_diagnostics" {
@@ -195,6 +252,35 @@ output "api_management_backend_pool" {
   value       = module.api_management_backend_pool
 }
 
+locals {
+  api_management_api_policy_generated_xml = {
+    for key, policy in local.apim.api_management_api_policy : key => join("\n", compact([
+      "<policies>",
+      "  <inbound>",
+      "    <base />",
+      try(policy.caf_policy_references.policy_fragment_key, null) == null ? "" : "    <include-fragment fragment-id=\"${module.api_management_policy_fragment[policy.caf_policy_references.policy_fragment_key].name}\" />",
+      try(policy.caf_policy_references.backend_pool_key, null) == null ? "" : "    <set-backend-service backend-id=\"${module.api_management_backend_pool[policy.caf_policy_references.backend_pool_key].name}\" />",
+      "  </inbound>",
+      "  <backend><forward-request timeout=\"120\" /></backend>",
+      "  <outbound><base /></outbound>",
+      "  <on-error><base /></on-error>",
+      "</policies>",
+    ]))
+    if try(policy.xml_content, null) == null && try(policy.xml_link, null) == null && (
+      try(policy.caf_policy_references.policy_fragment_key, null) != null ||
+      try(policy.caf_policy_references.backend_pool_key, null) != null
+    )
+  }
+  api_management_api_policy_settings = {
+    for key, policy in local.apim.api_management_api_policy : key => merge(
+      policy,
+      contains(keys(local.api_management_api_policy_generated_xml), key) ? {
+        xml_content = local.api_management_api_policy_generated_xml[key]
+      } : {}
+    )
+  }
+}
+
 module "api_management_api_policy" {
   source   = "./modules/apim/api_management_api_policy"
   for_each = local.apim.api_management_api_policy
@@ -208,7 +294,7 @@ module "api_management_api_policy" {
 
   global_settings = local.global_settings
   client_config   = local.client_config
-  settings        = each.value
+  settings        = local.api_management_api_policy_settings[each.key]
 
   api_name            = try(each.value.api.name, null) != null ? each.value.api.name : local.combined_objects_api_management_api[coalesce(try(each.value.api.lz_key, null), local.client_config.landingzone_key)][each.value.api.key].name
   api_management_name = try(each.value.api_management.name, null) != null ? each.value.api_management.name : local.combined_objects_api_management[coalesce(try(each.value.api_management.lz_key, null), local.client_config.landingzone_key)][each.value.api_management.key].name
