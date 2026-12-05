@@ -16,7 +16,7 @@ The root uses `webapp.azurerm_application_insights_standard_web_test`; the
 examples wrapper exposes `azurerm_application_insights_standard_web_test`.
 The Application Insights link is carried by the `hidden-link` tag.
 Sources: [ARM contract](https://learn.microsoft.com/azure/templates/microsoft.insights/2022-06-15/webtests)
-and [AzAPI 2.13.0](https://registry.terraform.io/providers/Azure/azapi/2.13.0/docs/resources/resource).
+and [AzAPI 2.14.0](https://registry.terraform.io/providers/Azure/azapi/2.14.0/docs/resources/resource).
 
 Focused, plan-only contracts assert body configuration, defaults, linking and
 timeouts, plus invalid frequency and SSL combinations:

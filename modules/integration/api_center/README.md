@@ -1,7 +1,7 @@
 # Azure API Center
 
 Composes an Azure API Center service and the complete catalog hierarchy with
-AzAPI 2.13.0:
+AzAPI 2.14.0:
 
 1. service
 2. workspace (including `default`)
@@ -32,7 +32,7 @@ contract, so preview APIs are rejected rather than silently introduced.
 The schema was checked against the official Azure REST API specifications.
 `examples/tests/schema/api_center_schema_test.py` repeats the resource-path,
 writable-body, enum, identity, and source-literal checks.
-`examples/tests/schema/api_center_arm/main.tf` additionally runs AzAPI 2.13
+`examples/tests/schema/api_center_arm/main.tf` additionally runs AzAPI 2.14
 embedded ARM schema validation with a real provider plan and no refresh/apply.
 
 ## Usage

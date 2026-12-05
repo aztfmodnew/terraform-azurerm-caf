@@ -1,6 +1,6 @@
 # APIM AI backend
 
-Creates a `Microsoft.ApiManagement/service/backends` single backend with AzAPI 2.13.0. AzureRM 5.14.0's `azurerm_api_management_backend` requires a URL and has no pool `type`; the AzAPI resource is required for the AI routing contract and backend pools.
+Creates a `Microsoft.ApiManagement/service/backends` single backend with AzAPI 2.14.0. AzureRM 5.14.0's `azurerm_api_management_backend` requires a URL and has no pool `type`; the AzAPI resource is required for the AI routing contract and backend pools.
 
 ## Endpoint sources
 

@@ -145,7 +145,7 @@ variable "settings" {
 
   validation {
     condition     = contains(["2024-05-01", "2024-06-01-preview", "2024-10-01-preview", "2025-03-01-preview", "2025-09-01-preview"], var.settings.api_version)
-    error_message = "api_version must be a backends API version supported by AzAPI 2.13.0."
+    error_message = "api_version must be a backends API version supported by AzAPI 2.14.0."
   }
 
   validation {
