@@ -35,6 +35,11 @@ is included.
 Each scoped service supports its own `timeouts` object with `create`, `read`, and
 `delete` values.
 
+`settings` is a typed object: unknown attributes are ignored, access modes must be
+`Open` or `PrivateOnly`, and every scoped service needs `linked_resource_id`,
+`log_analytics.key`, or `application_insights.key`. `private_endpoints` entries are
+forwarded unchanged to the private endpoint module.
+
 ## Outputs
 
 The module exports `id`, `name`, `resource_group_name`, access modes,

@@ -199,3 +199,88 @@ run "forces_the_ampls_private_endpoint_contract" {
     error_message = "AMPLS private endpoints must use azuremonitor and preserve DNS zone-group references."
   }
 }
+
+run "resolves_references_without_explicit_lz_key" {
+  command = plan
+
+  module {
+    source = "../modules/monitoring/private_link_scope"
+  }
+
+  variables {
+    base_tags = true
+    settings = {
+      name = "typed"
+      resource_group = {
+        key = "monitoring"
+      }
+      scoped_services = {
+        workspace = {
+          name          = "workspace"
+          log_analytics = { key = "workspace" }
+        }
+      }
+      private_endpoints = {
+        first = {
+          name                       = "first"
+          vnet_key                   = "monitoring"
+          subnet_key                 = "private_endpoints"
+          private_service_connection = { name = "first", is_manual_connection = false }
+        }
+        second = {
+          name                       = "second"
+          private_service_connection = { name = "second", is_manual_connection = false }
+          subnet_id                  = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/monitoring/providers/Microsoft.Network/virtualNetworks/monitoring/subnets/other"
+        }
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      azurerm_monitor_private_link_scope.scope.resource_group_name == "monitoring" &&
+      azurerm_monitor_private_link_scope.scope.tags.cost_center == "observability" &&
+      azurerm_monitor_private_link_scoped_service.scoped_service["workspace"].linked_resource_id == var.remote_objects.log_analytics.local.workspace.id &&
+      length(output.private_endpoints) == 2
+    )
+    error_message = "Typed settings must default omitted lz_key values to the current landing zone and accept heterogeneous private endpoints."
+  }
+}
+
+run "rejects_invalid_access_mode" {
+  command = plan
+
+  module {
+    source = "../modules/monitoring/private_link_scope"
+  }
+
+  variables {
+    settings = {
+      name                  = "bad"
+      resource_group_name   = "monitoring"
+      ingestion_access_mode = "Closed"
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "rejects_scoped_service_without_target" {
+  command = plan
+
+  module {
+    source = "../modules/monitoring/private_link_scope"
+  }
+
+  variables {
+    settings = {
+      name                = "bad"
+      resource_group_name = "monitoring"
+      scoped_services = {
+        empty = { name = "empty" }
+      }
+    }
+  }
+
+  expect_failures = [var.settings]
+}

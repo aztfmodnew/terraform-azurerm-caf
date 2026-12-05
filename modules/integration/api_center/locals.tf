@@ -3,7 +3,12 @@ locals {
     module = basename(abspath(path.module))
   }
 
-  tags = merge(var.base_tags, local.module_tag, try(var.settings.tags, {}))
+  tags = merge(
+    var.base_tags ? try(var.global_settings.tags, {}) : {},
+    var.base_tags ? try(local.resource_group.tags, {}) : {},
+    local.module_tag,
+    try(var.settings.tags, {})
+  )
 
   resource_group_lz_key = coalesce(try(var.settings.resource_group.lz_key, null), var.client_config.landingzone_key)
   resource_group = try(

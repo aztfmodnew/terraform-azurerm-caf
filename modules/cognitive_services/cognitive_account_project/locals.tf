@@ -16,7 +16,7 @@ locals {
     try(var.settings.location, null),
     try(var.global_settings.regions[var.settings.region], null),
     try(var.settings.region, null),
-    try(var.global_settings.regions[try(var.settings.region_key, var.global_settings.default_region)], null)
+    try(var.global_settings.regions[coalesce(try(var.settings.region_key, null), var.global_settings.default_region)], null)
   )
 
   managed_identity_type = try(var.settings.identity.type, "SystemAssigned")

@@ -114,6 +114,13 @@ api_management_backend_pool = {
 }
 
 api_management_named_value = {
+  # Example placeholders so the example deploys for anyone; replace them for real use.
+  # The "common" issuer is the multi-tenant Microsoft Entra endpoint: validate-jwt accepts
+  # tokens issued by any tenant unless restricted. For production, point jwt-issuer at your
+  # tenant (https://login.microsoftonline.com/<tenant-id>/v2.0), add <issuers> to the
+  # validate-jwt policy, and set jwt-audience to the real application (client) ID or
+  # App ID URI. Note that openid-config appends /.well-known/openid-configuration to
+  # the named value.
   jwt_issuer = {
     name           = "jwt-issuer"
     display_name   = "jwt-issuer"

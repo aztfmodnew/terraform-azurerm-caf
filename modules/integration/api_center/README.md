@@ -150,7 +150,7 @@ non-sensitive metadata.
 | `client_config` | Landing-zone key and subscription ID. |
 | `settings` | Service, identity, workspace, catalog, deployment, and timeout maps. |
 | `remote_objects` | Resource groups, existing API Centers, managed identities, and APIM gateways. |
-| `base_tags` | Base tags merged on the service. |
+| `base_tags` | When true, inherits global and resource group tags; settings tags override resource group tags, which override global tags. |
 
 All resources accept a `timeouts` object with optional `create`, `read`,
 `update`, and `delete` duration strings. Specification import accepts its own

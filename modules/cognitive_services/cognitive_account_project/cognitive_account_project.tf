@@ -15,10 +15,10 @@ resource "azurerm_cognitive_account_project" "project" {
   dynamic "timeouts" {
     for_each = try(var.settings.timeouts, null) == null ? [] : [var.settings.timeouts]
     content {
-      create = try(timeouts.value.create, "30m")
-      read   = try(timeouts.value.read, "5m")
-      update = try(timeouts.value.update, "30m")
-      delete = try(timeouts.value.delete, "30m")
+      create = timeouts.value.create
+      read   = timeouts.value.read
+      update = timeouts.value.update
+      delete = timeouts.value.delete
     }
   }
 }

@@ -2,7 +2,8 @@ locals {
   resource_group  = var.resource_groups[try(var.settings.lz_key, var.settings.resource_group.lz_key, var.client_config.landingzone_key)][try(var.settings.resource_group.key, var.settings.resource_group_key)]
   storage_account = var.storage_accounts[try(var.settings.lz_key, var.settings.storage_account.lz_key, var.client_config.landingzone_key)][try(var.settings.storage_account.key, var.settings.storage_account_key)]
   service_plan    = var.service_plans[try(var.settings.service_plan.lz_key, var.settings.lz_key, var.client_config.landingzone_key)][try(var.settings.service_plan.key, var.settings.service_plan_key)]
-  app_settings = merge(
+  # Keep app_settings null (provider-managed) unless settings are configured, as before dynamic_app_settings existed.
+  app_settings = try(var.app_settings, null) == null && length(local.dynamic_settings_to_process) == 0 ? null : merge(
     try(var.app_settings, null) != null ? var.app_settings : {},
     local.dynamic_settings_to_process
   )
