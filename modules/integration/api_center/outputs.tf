@@ -23,6 +23,11 @@ output "identity" {
   value       = local.create_service ? try(azapi_resource.service[0].output.identity, null) : try(local.referenced_service.identity, null)
 }
 
+output "rbac_id" {
+  description = "Principal ID of the service's system-assigned identity for CAF role mappings. Null when no system-assigned identity is configured (user-assigned identities are referenced by their own managed identity objects)."
+  value       = try(local.create_service ? azapi_resource.service[0].output.identity.principalId : local.referenced_service.identity.principalId, null)
+}
+
 output "workspaces" {
   description = "Workspace IDs and metadata keyed by nested business key."
   value = {

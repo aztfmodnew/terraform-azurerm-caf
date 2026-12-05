@@ -394,7 +394,7 @@ variable "remote_objects" {
 }
 
 variable "base_tags" {
-  description = "Base tags inherited by the API Center service."
-  type        = map(any)
-  default     = {}
+  description = "Whether to inherit the global and resource group tags. Settings tags override resource group tags, which override global tags."
+  type        = bool
+  default     = false
 }

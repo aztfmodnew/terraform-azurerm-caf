@@ -1,9 +1,7 @@
 locals {
-  module_tag = { module = basename(abspath(path.module)) }
-  tags       = merge(var.base_tags, local.module_tag)
-  apim_lz    = coalesce(try(var.settings.api_management.lz_key, null), var.client_config.landingzone_key)
-  rg_lz      = coalesce(try(var.settings.resource_group.lz_key, null), var.client_config.landingzone_key)
-  apim       = try(var.remote_objects.api_management[local.apim_lz][var.settings.api_management.key], null)
+  apim_lz = coalesce(try(var.settings.api_management.lz_key, null), var.client_config.landingzone_key)
+  rg_lz   = coalesce(try(var.settings.resource_group.lz_key, null), var.client_config.landingzone_key)
+  apim    = try(var.remote_objects.api_management[local.apim_lz][var.settings.api_management.key], null)
   rg_name = try(coalesce(
     try(var.settings.resource_group_name, null),
     try(var.settings.api_management.resource_group_name, null),

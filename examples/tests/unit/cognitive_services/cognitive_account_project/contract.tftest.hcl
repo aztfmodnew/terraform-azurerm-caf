@@ -125,3 +125,63 @@ run "defaults_to_system_identity" {
     error_message = "Project identity must default to SystemAssigned."
   }
 }
+
+run "falls_back_to_default_region_and_provider_timeouts" {
+  command = plan
+
+  module {
+    source = "../modules/cognitive_services/cognitive_account_project"
+  }
+
+  variables {
+    settings = {
+      name     = "default-region"
+      timeouts = {}
+    }
+  }
+
+  assert {
+    condition = (
+      azurerm_cognitive_account_project.project.location == "westeurope" &&
+      azurerm_cognitive_account_project.project.timeouts.create == "30m" &&
+      azurerm_cognitive_account_project.project.timeouts.read == "5m" &&
+      azurerm_cognitive_account_project.project.timeouts.update == "30m" &&
+      azurerm_cognitive_account_project.project.timeouts.delete == "30m"
+    )
+    error_message = "Omitted region and timeouts must use the global default region and provider default durations."
+  }
+}
+
+run "rejects_invalid_identity_type" {
+  command = plan
+
+  module {
+    source = "../modules/cognitive_services/cognitive_account_project"
+  }
+
+  variables {
+    settings = {
+      name     = "bad"
+      identity = { type = "None" }
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "rejects_user_assigned_without_identities" {
+  command = plan
+
+  module {
+    source = "../modules/cognitive_services/cognitive_account_project"
+  }
+
+  variables {
+    settings = {
+      name     = "bad"
+      identity = { type = "UserAssigned" }
+    }
+  }
+
+  expect_failures = [var.settings]
+}
