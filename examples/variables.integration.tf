@@ -379,6 +379,7 @@ DESCRIPTION
       enabled = bool
     }))
     tags                = optional(map(string), {})
+    private_endpoints   = optional(any, {})
     diagnostic_profiles = optional(map(any), {})
     timeouts = optional(object({
       create = optional(string)
