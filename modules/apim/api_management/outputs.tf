@@ -2,6 +2,10 @@ output "id" {
   value       = azurerm_api_management.apim.id
   description = "The ID of the API Management Service."
 }
+output "location" {
+  value       = azurerm_api_management.apim.location
+  description = "The location of the API Management service."
+}
 output "additional_location" {
   value       = azurerm_api_management.apim.additional_location
   description = "Zero or more `additional_location` blocks as documented below."
@@ -67,4 +71,9 @@ output "resource_group_name" {
 output "rbac_id" {
   value       = try(azurerm_api_management.apim.identity[0].principal_id, null)
   description = "The rbac_id of the API Management Service for role assignments."
+}
+
+output "private_endpoints" {
+  value       = module.private_endpoint
+  description = "Private endpoints created for the API Management Gateway subresource, keyed by configuration key."
 }

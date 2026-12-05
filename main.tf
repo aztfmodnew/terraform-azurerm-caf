@@ -14,7 +14,7 @@ terraform {
     }
     azurecaf = {
       source  = "aztfmodnew/azurecaf"
-      version = ">= 3.1.0"
+      version = ">= 4.1.0"
     }
     null = {
       source  = "hashicorp/null"

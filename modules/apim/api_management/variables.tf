@@ -443,7 +443,8 @@ DESCRIPTION
     tenant_access = optional(object({
       enabled = bool
     }))
-    tags = optional(map(string), {})
+    tags                = optional(map(string), {})
+    diagnostic_profiles = optional(map(any), {})
     timeouts = optional(object({
       create = optional(string)
       read   = optional(string)
@@ -460,6 +461,7 @@ DESCRIPTION
     )
     error_message = "When sign_up is configured, provide sign_up.terms_of_service or the legacy top-level terms_of_service block."
   }
+
 }
 
 variable "remote_objects" {
@@ -492,6 +494,24 @@ variable "base_tags" {
 
 variable "public_ip_addresses" {
   description = "Public IP addresses used to resolve public IP references."
+  type        = any
+  default     = {}
+}
+
+variable "private_endpoints" {
+  description = "Private endpoints for the API Management Gateway subresource. Private endpoints cannot be configured with Consumption_* SKUs."
+  type        = any
+  default     = {}
+}
+
+variable "private_dns" {
+  description = "Combined private DNS zones used by private endpoint DNS zone groups."
+  type        = any
+  default     = {}
+}
+
+variable "resource_groups" {
+  description = "Combined resource groups used to place private endpoints."
   type        = any
   default     = {}
 }

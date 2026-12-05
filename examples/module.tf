@@ -96,6 +96,7 @@ module "example" {
 
   cognitive_services = {
     ai_services                            = var.ai_services
+    cognitive_account_project              = var.cognitive_account_project
     cognitive_services_account             = var.cognitive_services_account
     cognitive_account_customer_managed_key = var.cognitive_account_customer_managed_key
     cognitive_deployment                   = var.cognitive_deployment
@@ -339,6 +340,7 @@ module "example" {
     monitoring                     = var.monitoring
     monitor_metric_alert           = var.monitor_metric_alert
     monitor_activity_log_alert     = var.monitor_activity_log_alert
+    monitor_private_link_scopes    = var.monitor_private_link_scopes
     packer_build                   = var.packer_build
     packer_service_principal       = var.packer_service_principal
     recovery_vaults                = var.recovery_vaults
@@ -418,6 +420,8 @@ module "example" {
     api_management_api_diagnostic                  = var.api_management_api_diagnostic
     api_management_api_operation                   = var.api_management_api_operation
     api_management_backend                         = var.api_management_backend
+    api_management_ai_backend                      = var.api_management_ai_backend
+    api_management_backend_pool                    = var.api_management_backend_pool
     api_management_api_policy                      = var.api_management_api_policy
     api_management_api_operation_tag               = var.api_management_api_operation_tag
     api_management_api_operation_policy            = var.api_management_api_operation_policy
@@ -466,6 +470,9 @@ module "example" {
     api_management_workspace_policy                = var.api_management_workspace_policy
     api_management_workspace_policy_fragment       = var.api_management_workspace_policy_fragment
     api_management_product_policy                  = var.api_management_product_policy
+  }
+  integration = {
+    api_center = var.api_center
   }
   purview = {
     purview_accounts = var.purview_accounts

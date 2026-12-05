@@ -8,10 +8,10 @@ module "caf" {
 ## Inputs
 | Name | Description | Type | Required |
 |------|-------------|------|:--------:|
-|identifier| The diagnostic identifier for the API Management Service. At this time the only supported value is `applicationinsights`. Changing this forces a new resource to be created.||True|
+|identifier| The diagnostic identifier for the API Management Service: `applicationinsights` or `azuremonitor`. Changing this forces a new resource to be created.||True|
 |api_management|The `api_management` block as defined below.|Block|True|
 |resource_group|The `resource_group` block as defined below.|Block|True|
-|api_management_logger|The `api_management_logger` block as defined below.|Block|True|
+|api_management_logger|The `api_management_logger` block as defined below. Required for `applicationinsights`; omit for the APIM built-in `azuremonitor` logger. Event Hub loggers cannot be attached to diagnostic resources.|Block|False|
 |always_log_errors| Always log errors. Send telemetry if there is an erroneous condition, regardless of sampling settings.||False|
 |backend_request| A `backend_request` block as defined below.| Block |False|
 |backend_response| A `backend_response` block as defined below.| Block |False|
@@ -21,7 +21,7 @@ module "caf" {
 |log_client_ip| Log client IP address.||False|
 |sampling_percentage| Sampling (%). For high traffic APIs, please read this [documentation](https://docs.microsoft.com/azure/api-management/api-management-howto-app-insights#performance-implications-and-log-sampling) to understand performance implications and log sampling. Valid values are between `0.0` and `100.0`.||False|
 |verbosity| Logging verbosity. Possible values are `verbose`, `information` or `error`.||False|
-|operation_name_format| The format of the Operation Name for Application Insights telemetries. Possible values are `Name`, and `Url`. Defaults to `Name`.||False|
+|operation_name_format| The format of the Operation Name for Application Insights telemetries. Possible values are `Name`, and `Url`. Omitted for non-`applicationinsights` identifiers.||False|
 
 ## Blocks
 | Block | Argument | Description | Required |
@@ -48,3 +48,15 @@ module "caf" {
 | Name | Description |
 |------|-------------|
 |id|The ID of the API Management Diagnostic.|||
+
+## Migration notes
+
+The settings contract is stricter than in earlier releases. Review existing configurations before upgrading:
+
+- `identifier` accepts `applicationinsights` or `azuremonitor`. Earlier documentation listed only `applicationinsights`.
+- The logger must match the identifier, otherwise the plan fails with a precondition error instead of failing later at apply time:
+  - `azuremonitor` requires the APIM built-in `/loggers/azuremonitor` logger. Omit `api_management_logger` and the root module derives this ID. Any other logger (for example an Event Hub logger or a custom logger ID) is rejected.
+  - `applicationinsights` requires an Application Insights logger and must not use `/loggers/azuremonitor`.
+- Event Hub loggers are consumed by the `log-to-eventhub` policy, not by diagnostic resources. A configuration that attached an Event Hub logger to an `azuremonitor` diagnostic must remove `api_management_logger` (see `examples/apim/155-ai-gateway-observability`).
+- `operation_name_format` is sent only for `applicationinsights`. It is ignored (not sent to the provider) for `azuremonitor`, and the module no longer applies a default, so the provider default is used when it is omitted.
+- `metrics_enabled` is supported only for `applicationinsights` and is rejected for other identifiers.

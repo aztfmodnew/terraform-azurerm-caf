@@ -25,7 +25,13 @@ variable "global_settings" {
 }
 
 variable "settings" {
-  description = "Settings for the Application Insights WebTest."
+  description = <<-EOT
+    Settings for the Application Insights WebTest.
+
+    Supported keys: kind, geo_locations, configuration (required), frequency, timeout,
+    enabled, retry_enabled, description, tags and timeouts. The timeouts object accepts
+    optional create, read, update and delete duration strings.
+  EOT
   type        = any
   default     = {}
 }

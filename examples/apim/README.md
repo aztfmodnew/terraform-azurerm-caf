@@ -28,6 +28,25 @@ resource_to_be_created = {
 
 You can review the complete set of examples in the [GitHub repository](https://github.com/aztfmodnew/terraform-azurerm-caf/tree/main/examples/apim).
 
+## AI Gateway observability
+
+[`155-ai-gateway-observability`](155-ai-gateway-observability) combines a
+workspace-backed Application Insights resource, a Log Analytics platform
+diagnostic setting, an Event Hub-backed APIM service diagnostic, and an
+Application Insights-backed per-API diagnostic. The example uses the Developer
+APIM tier and identity-based Event Hub ingestion.
+
+[`200-private-api-management`](200-private-api-management) demonstrates the
+private AI Gateway network foundation: an API Management inbound private
+endpoint targeting `Gateway`, the `privatelink.azure-api.net` DNS zone, and a
+VNet link. It does not use APIM VNet injection and does not depend on AI
+Services or Azure Monitor Private Link Scope.
+
+[`500-ai-gateway-api-center-access-contract`](500-ai-gateway-api-center-access-contract)
+composes the APIM AI Gateway access contract and registers its API hierarchy in
+Azure API Center. It includes an approval-gated product subscription and an
+API Center catalog with an APIM deployment reference.
+
 ## Scenario numbering
 
 APIM examples use a flat `NNN-description/` layout. The numbers identify

@@ -5,7 +5,9 @@ locals {
   combined_objects_active_directory_domain_service             = merge(tomap({ (local.client_config.landingzone_key) = module.active_directory_domain_service }), lookup(var.remote_objects, "active_directory_domain_service", {}))
   combined_objects_active_directory_domain_service_replica_set = merge(tomap({ (local.client_config.landingzone_key) = module.active_directory_domain_service_replica_set }), lookup(var.remote_objects, "active_directory_domain_service_replica_set", {}))
   combined_objects_active_directory_domain_service_trust       = merge(tomap({ (local.client_config.landingzone_key) = module.active_directory_domain_service_trust }), lookup(var.remote_objects, "active_directory_domain_service_trust", {}))
+  combined_objects_api_centers                                 = merge(tomap({ (local.client_config.landingzone_key) = module.api_center }), lookup(var.remote_objects, "api_center", {}), lookup(var.remote_objects, "api_centers", {}))
   combined_objects_ai_services                                 = merge(tomap({ (local.client_config.landingzone_key) = module.ai_services }), lookup(var.remote_objects, "ai_services", {}))
+  combined_objects_cognitive_account_projects                  = merge(tomap({ (local.client_config.landingzone_key) = module.cognitive_account_project }), lookup(var.remote_objects, "cognitive_account_project", {}))
   combined_objects_aks_clusters                                = merge(tomap({ (local.client_config.landingzone_key) = merge(module.aks_clusters, local.aks_clusters_data_sources_resolved, { for key, value in lookup(var.data_sources, "aks_clusters", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "aks_clusters", {}))
   # APIM lookups accept flat entries while preserving legacy landing-zone keyed ID maps.
   combined_objects_api_management                                 = merge(tomap({ (local.client_config.landingzone_key) = merge(module.api_management, local.api_management_data_sources_resolved, { for key, value in lookup(var.data_sources, "api_management", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "api_management", {}), { for key, value in lookup(var.data_sources, "api_management", {}) : key => value if can(keys(value)) && try(value.id, null) == null && alltrue([for nested in try(values(value), []) : try(nested.id, null) != null]) })
@@ -21,6 +23,8 @@ locals {
   combined_objects_api_management_api_tag_description             = merge(tomap({ (local.client_config.landingzone_key) = merge(module.api_management_api_tag_description, { for key, value in lookup(var.data_sources, "api_management_api_tag_description", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "api_management_api_tag_description", {}))
   combined_objects_api_management_api_version_set                 = merge(tomap({ (local.client_config.landingzone_key) = merge(module.api_management_api_version_set, local.api_management_api_version_set_data_sources_resolved, { for key, value in lookup(var.data_sources, "api_management_api_version_set", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "api_management_api_version_set", {}), { for key, value in lookup(var.data_sources, "api_management_api_version_set", {}) : key => value if can(keys(value)) && try(value.id, null) == null && alltrue([for nested in try(values(value), []) : try(nested.id, null) != null]) })
   combined_objects_api_management_authorization_server            = merge(tomap({ (local.client_config.landingzone_key) = merge(module.api_management_authorization_server, { for key, value in lookup(var.data_sources, "api_management_authorization_server", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "api_management_authorization_server", {}))
+  combined_objects_api_management_ai_backend                      = merge(tomap({ (local.client_config.landingzone_key) = module.api_management_ai_backend }), lookup(var.remote_objects, "api_management_ai_backend", {}))
+  combined_objects_api_management_backend_pool                    = merge(tomap({ (local.client_config.landingzone_key) = module.api_management_backend_pool }), lookup(var.remote_objects, "api_management_backend_pool", {}))
   combined_objects_api_management_backend                         = merge(tomap({ (local.client_config.landingzone_key) = merge(module.api_management_backend, { for key, value in lookup(var.data_sources, "api_management_backend", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "api_management_backend", {}))
   combined_objects_api_management_certificate                     = merge(tomap({ (local.client_config.landingzone_key) = merge(module.api_management_certificate, { for key, value in lookup(var.data_sources, "api_management_certificate", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "api_management_certificate", {}))
   combined_objects_api_management_custom_domain                   = merge(tomap({ (local.client_config.landingzone_key) = merge(module.api_management_custom_domain, { for key, value in lookup(var.data_sources, "api_management_custom_domain", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "api_management_custom_domain", {}))
@@ -137,6 +141,8 @@ locals {
   combined_objects_dns_zones                                      = merge(tomap({ (local.client_config.landingzone_key) = merge(module.dns_zones, local.dns_zones_data_sources_resolved, { for key, value in lookup(var.data_sources, "dns_zones", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "dns_zones", {}))
   combined_objects_domain_name_registrations                      = merge(tomap({ (local.client_config.landingzone_key) = module.domain_name_registrations }), lookup(var.remote_objects, "domain_name_registrations", {}))
   combined_objects_event_hub_auth_rules                           = merge(tomap({ (local.client_config.landingzone_key) = module.event_hub_auth_rules }), lookup(var.remote_objects, "event_hub_auth_rules", {}))
+  combined_objects_event_hub_consumer_groups                      = merge(tomap({ (local.client_config.landingzone_key) = module.event_hub_consumer_groups }), lookup(var.remote_objects, "event_hub_consumer_groups", {}))
+  combined_objects_event_hub_namespace_auth_rules                 = merge(tomap({ (local.client_config.landingzone_key) = module.event_hub_namespace_auth_rules }), lookup(var.remote_objects, "event_hub_namespace_auth_rules", {}))
   combined_objects_event_hub_namespaces                           = merge(tomap({ (local.client_config.landingzone_key) = merge(module.event_hub_namespaces, local.event_hub_namespaces_data_sources_resolved, { for key, value in lookup(var.data_sources, "event_hub_namespaces", {}) : key => value if try(value.id, null) != null }) }), lookup(var.remote_objects, "event_hub_namespaces", {}))
   combined_objects_event_hubs                                     = merge(tomap({ (local.client_config.landingzone_key) = module.event_hubs }), lookup(var.remote_objects, "event_hubs", {}))
   combined_objects_eventgrid_domains                              = merge(tomap({ (local.client_config.landingzone_key) = module.eventgrid_domain }), lookup(var.remote_objects, "eventgrid_domain", {}))
@@ -189,9 +195,20 @@ locals {
     }),
     lookup(var.remote_objects, "managed_identities", {})
   )
-  combined_objects_management_locks                              = merge(tomap({ (local.client_config.landingzone_key) = module.management_locks }), lookup(var.remote_objects, "management_locks", {}))
-  combined_objects_maps_accounts                                 = merge(tomap({ (local.client_config.landingzone_key) = module.maps_accounts }), lookup(var.remote_objects, "maps_accounts", {}))
-  combined_objects_monitor_action_groups                         = merge(tomap({ (local.client_config.landingzone_key) = module.monitor_action_groups }), lookup(var.remote_objects, "monitor_action_groups", {}), lookup(var.data_sources, "monitor_action_groups", {}))
+  combined_objects_management_locks            = merge(tomap({ (local.client_config.landingzone_key) = module.management_locks }), lookup(var.remote_objects, "management_locks", {}))
+  combined_objects_maps_accounts               = merge(tomap({ (local.client_config.landingzone_key) = module.maps_accounts }), lookup(var.remote_objects, "maps_accounts", {}))
+  combined_objects_monitor_action_groups       = merge(tomap({ (local.client_config.landingzone_key) = module.monitor_action_groups }), lookup(var.remote_objects, "monitor_action_groups", {}), lookup(var.data_sources, "monitor_action_groups", {}))
+  combined_objects_monitor_private_link_scopes = merge(tomap({ (local.client_config.landingzone_key) = module.monitor_private_link_scopes }), lookup(var.remote_objects, "monitor_private_link_scopes", {}))
+  combined_objects_monitor_private_link_scoped_services = merge(
+    tomap({
+      (local.client_config.landingzone_key) = merge({}, [
+        for scope_key, scope in module.monitor_private_link_scopes : {
+          for service_key, service in scope.scoped_services : "${scope_key}.${service_key}" => service
+        }
+      ]...)
+    }),
+    lookup(var.remote_objects, "monitor_private_link_scoped_services", {})
+  )
   combined_objects_mssql_databases                               = merge(tomap({ (local.client_config.landingzone_key) = module.mssql_databases }), lookup(var.remote_objects, "mssql_databases", {}), lookup(var.data_sources, "mssql_databases", {}))
   combined_objects_mssql_elastic_pools                           = merge(tomap({ (local.client_config.landingzone_key) = merge(module.mssql_elastic_pools, lookup(var.data_sources, "mssql_elastic_pools", {})) }), lookup(var.remote_objects, "mssql_elastic_pools", {}))
   combined_objects_mssql_managed_databases                       = merge(tomap({ (local.client_config.landingzone_key) = merge(module.mssql_managed_databases, module.mssql_managed_databases_v1) }), lookup(var.remote_objects, "mssql_managed_databases", {}), lookup(var.data_sources, "mssql_managed_databases", {}))

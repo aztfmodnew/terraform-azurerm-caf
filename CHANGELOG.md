@@ -1,4 +1,53 @@
+# [5.0.2](https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.0.1...5.0.2) (2026-12-05)
+
+## What's Changed
+
+- fix(examples): declare private\_endpoints in the api\_management variable type @rfernandezdo (#274)
+- fix(ai-gateway): review follow-ups (typed settings, API Center rbac\_id/tags, docs) @rfernandezdo (#273)
+- fix(app-insights): make legacy web test enabled optional @rfernandezdo (#271)
+- fix(ci): isolate mock-only AI gateway examples and require azurecaf 4.1.0 for API Center @rfernandezdo (#272)
+- Complete AI gateway composition and lifecycle-tested contracts @rfernandezdo (#270)
+- Add AI gateway usage data infrastructure @rfernandezdo (#266)
+- feat(apim): add AI backend routing and pools @rfernandezdo (#267)
+- Add AI gateway Foundry platform support @rfernandezdo (#265)
+- Add AI gateway private connectivity @rfernandezdo (#264)
+- Add AI gateway observability integration @rfernandezdo (#262)
+- Add AI gateway Event Hub platform support @rfernandezdo (#261)
+- Complete API Management AI gateway integration @rfernandezdo (#260)
+
+## 📖 Documentation
+
+- docs: update changelog for 5.0.1 @[github-actions[bot]](https://github.com/apps/github-actions) (#212)
+
+## 🧹 Maintenance
+
+- chore(deps): bump actions/setup-python from 6 to 7 in /.github/workflows @[dependabot[bot]](https://github.com/apps/dependabot) (#202)
+- build(deps): bump reviewdog/action-tflint from 1.25.0 to 1.29.0 in /.github/workflows @[dependabot[bot]](https://github.com/apps/dependabot) (#257)
+
+**Full Changelog**: https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.0.1...5.0.2
+
 # [5.0.1](https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.0.0...5.0.1) (2026-10-17)
+
+## Unreleased
+
+### Added
+
+- **cognitive_services/cognitive_account_project**: Microsoft Foundry project module with direct, local, and remote parent-account references, managed identity, endpoints, and role outputs.
+- **ai_services** and **cognitive_deployment**: AzureRM 5.14 throughput and network ACL contract coverage.
+- **examples/ai_services/102-ai-gateway-foundry**: Integrated Foundry platform example with diagnostics and lower-layer RBAC.
+- **apim/api_management_ai_backend**: managed-identity AI backend onboarding with direct and CAF-resolved AI endpoints using AzAPI 2.13.0.
+- **apim/api_management_backend_pool**: weighted and prioritized backend pools with session affinity, failure response, reconnect action, and timeouts.
+- **examples/apim/400-ai-gateway-routing**: generic APIM policy, fragment, named-value, AI backend, and pool composition.
+- **integration/api_center**: Azure API Center service and complete catalog hierarchy using stable ARM 2024-03-01, system/user-assigned identity, specification import, direct/local/remote references, timeouts, and non-secret outputs.
+- **examples/apim/500-ai-gateway-api-center-access-contract**: APIM AI API product, product/API association, approval-gated subscription, named quota/rate fragment, and API Center registration contract.
+
+### Impact Analysis
+
+- Existing AI Services and deployment addresses and inputs remain unchanged.
+- Existing APIM backend resources remain unchanged; the new routing layer is additive and requires no migration.
+- AI routing uses managed identity by default; example traces are limited to non-content operational metadata.
+- The API Center layer is additive and uses no preview API or AzureRM resource.
+- Products/access subscriptions, Logic App, Cosmos DB, and application code remain outside the routing refactor; the new 500 example only validates access contracts.
 
 ## What's Changed
 
@@ -46,6 +95,10 @@
 
 ## Features and fixes
 
+- Add an Azure Monitor Private Link Scope module with scoped Log Analytics and
+  Application Insights resources, `azuremonitor` private endpoints, combined
+  object integration, an integrated five-zone private DNS example, and focused
+  contract coverage.
 - Update all active AzAPI module contracts to verified stable APIs, retaining
   the root AzAPI declaration and upgrading its version constraint to `~> 2.13.0`.
 - Retain source-only AzAPI requirements in modules that directly use the provider,

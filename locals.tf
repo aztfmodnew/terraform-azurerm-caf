@@ -230,19 +230,24 @@ locals {
   }
 
   dynamic_app_settings_combined_objects = {
-    app_config                  = local.combined_objects_app_config
-    azure_container_registries  = local.combined_objects_azure_container_registries
-    client_config               = tomap({ (local.client_config.landingzone_key) = { config = local.client_config } })
-    cosmos_dbs                  = local.combined_objects_cosmos_dbs
-    keyvaults                   = local.combined_objects_keyvaults
-    machine_learning_workspaces = local.combined_objects_machine_learning
-    managed_identities          = local.combined_objects_managed_identities
-    mssql_databases             = local.combined_objects_mssql_databases
-    mssql_servers               = local.combined_objects_mssql_servers
-    maintenance_configuration   = local.combined_objects_maintenance_configuration
-    signalr_services            = local.combined_objects_signalr_services
-    storage_accounts            = local.combined_objects_storage_accounts
-    networking                  = local.combined_objects_networking
+    app_config                   = local.combined_objects_app_config
+    azure_container_registries   = local.combined_objects_azure_container_registries
+    client_config                = tomap({ (local.client_config.landingzone_key) = { config = local.client_config } })
+    cosmos_dbs                   = local.combined_objects_cosmos_dbs
+    cosmosdb_sql_databases       = local.combined_objects_cosmosdb_sql_databases
+    event_hub_namespaces         = local.combined_objects_event_hub_namespaces
+    event_hubs                   = local.combined_objects_event_hubs
+    keyvaults                    = local.combined_objects_keyvaults
+    log_analytics                = local.combined_objects_log_analytics
+    azurerm_application_insights = local.combined_objects_application_insights
+    machine_learning_workspaces  = local.combined_objects_machine_learning
+    managed_identities           = local.combined_objects_managed_identities
+    mssql_databases              = local.combined_objects_mssql_databases
+    mssql_servers                = local.combined_objects_mssql_servers
+    maintenance_configuration    = local.combined_objects_maintenance_configuration
+    signalr_services             = local.combined_objects_signalr_services
+    storage_accounts             = local.combined_objects_storage_accounts
+    networking                   = local.combined_objects_networking
   }
 
   dynamic_app_config_combined_objects = {
@@ -291,6 +296,7 @@ locals {
 
   cognitive_services = {
     ai_services                            = try(var.cognitive_services.ai_services, {})
+    cognitive_account_project              = try(var.cognitive_services.cognitive_account_project, {})
     cognitive_services_account             = try(var.cognitive_services.cognitive_services_account, {})
     cognitive_account_customer_managed_key = try(var.cognitive_services.cognitive_account_customer_managed_key, {})
     cognitive_deployment                   = try(var.cognitive_services.cognitive_deployment, {})
@@ -464,6 +470,7 @@ locals {
     monitoring                                = try(var.shared_services.monitoring, {})
     monitor_metric_alert                      = try(var.shared_services.monitor_metric_alert, {})
     monitor_activity_log_alert                = try(var.shared_services.monitor_activity_log_alert, {})
+    monitor_private_link_scopes               = try(var.shared_services.monitor_private_link_scopes, {})
     packer_service_principal                  = try(var.shared_services.packer_service_principal, {})
     packer_build                              = try(var.shared_services.packer_build, {})
     recovery_vaults                           = try(var.shared_services.recovery_vaults, {})
@@ -509,6 +516,8 @@ locals {
 
   apim = {
     api_management                                 = try(var.apim.api_management, {})
+    api_management_ai_backend                      = try(var.apim.api_management_ai_backend, {})
+    api_management_backend_pool                    = try(var.apim.api_management_backend_pool, {})
     api_management_api                             = try(var.apim.api_management_api, {})
     api_management_logger                          = try(var.apim.api_management_logger, {})
     api_management_api_diagnostic                  = try(var.apim.api_management_api_diagnostic, {})
@@ -562,6 +571,9 @@ locals {
     api_management_workspace_policy                = try(var.apim.api_management_workspace_policy, {})
     api_management_workspace_policy_fragment       = try(var.apim.api_management_workspace_policy_fragment, {})
     api_management_product_policy                  = try(var.apim.api_management_product_policy, {})
+  }
+  integration = {
+    api_center = try(var.integration.api_center, {})
   }
   iot = {
     digital_twins_instances             = try(var.iot.digital_twins_instances, {})

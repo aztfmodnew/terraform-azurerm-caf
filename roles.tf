@@ -42,6 +42,16 @@ resource "azurerm_role_assignment" "for_deferred" {
   condition            = try(each.value.condition, null)
 }
 
+output "role_assignment_targets" {
+  description = "Resolved principal and scope targets for generic role assignments."
+  value = {
+    for key, value in local.roles_to_process : key => {
+      principal_id = value.object_id_resource_type == "object_ids" ? value.object_id_key_resource : value.object_id_lz_key == null ? local.services_roles[value.object_id_resource_type][var.current_landingzone_key][value.object_id_key_resource].rbac_id : local.services_roles[value.object_id_resource_type][value.object_id_lz_key][value.object_id_key_resource].rbac_id
+      scope        = value.scope_lz_key == null ? local.services_roles[value.scope_resource_key][var.current_landingzone_key][value.scope_key_resource].id : local.services_roles[value.scope_resource_key][value.scope_lz_key][value.scope_key_resource].id
+    } if contains(keys(local.services_roles), value.scope_resource_key)
+  }
+}
+
 resource "time_sleep" "azurerm_role_assignment_for" {
   depends_on = [azurerm_role_assignment.for]
   count = length(
@@ -132,6 +142,7 @@ locals {
   services_roles = {
     aks_clusters                               = local.combined_objects_aks_clusters
     aks_ingress_application_gateway_identities = local.aks_ingress_application_gateway_identities
+    api_centers                                = local.combined_objects_api_centers
     api_management                             = local.combined_objects_api_management
     app_config                                 = local.combined_objects_app_config
     app_service_environments                   = local.combined_objects_app_service_environments
@@ -144,6 +155,7 @@ locals {
     application_gateways                       = local.combined_objects_application_gateways
     automations                                = local.combined_objects_automations
     availability_sets                          = local.combined_objects_availability_sets
+    ai_services                                = local.combined_objects_ai_services
     azure_container_registries                 = local.combined_objects_azure_container_registries
     azuread_applications                       = local.combined_objects_azuread_applications
     azuread_apps                               = local.combined_objects_azuread_apps
@@ -153,6 +165,7 @@ locals {
     azurerm_firewalls                          = local.combined_objects_azurerm_firewalls
     backup_vaults                              = local.combined_objects_backup_vaults
     batch_accounts                             = local.combined_objects_batch_accounts
+    cognitive_account_project                  = local.combined_objects_cognitive_account_projects
     cognitive_services_account                 = local.combined_objects_cognitive_services_accounts
     data_factory                               = local.combined_objects_data_factory
     databricks_workspaces                      = local.combined_objects_databricks_workspaces
@@ -165,6 +178,7 @@ locals {
     keyvaults                         = local.combined_objects_keyvaults
     kusto_clusters                    = local.combined_objects_kusto_clusters
     log_analytics                     = local.current_objects_log_analytics
+    logic_app_standard                = local.combined_objects_logic_app_standard
     logged_in                         = local.logged_in
     machine_learning_compute_instance = module.machine_learning_compute_instance
     machine_learning_workspaces       = local.combined_objects_machine_learning
