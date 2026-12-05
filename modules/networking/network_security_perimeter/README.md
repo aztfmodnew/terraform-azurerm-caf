@@ -3,9 +3,10 @@
 This module retains AzAPI and uses the stable `2025-07-01` API for the perimeter,
 profiles, access rules, resource associations, links, logging configurations,
 and link-reference lookups.
-The CAF root selects AzAPI **2.13.x**. Although ARM documents `2025-09-01`, the
-released AzAPI schemas through 2.13.0 include these resources only through
-`2025-07-01`. Schema validation remains enabled.
+The CAF root selects AzAPI **2.14.x**. AzAPI 2.14.0 also embeds the newer
+`2025-09-01`, `2026-01-01`, and `2026-03-01` schemas for these resources (2.13.0 stopped
+at `2025-07-01`), but this module intentionally keeps the stable `2025-07-01` API.
+Schema validation remains enabled.
 Terraform **1.7 or later** is required for the declarative link-reference state
 transition; the CAF root already requires Terraform 1.8.
 
@@ -95,8 +96,8 @@ released AzAPI provider schema/documentation:
 - [Logging configurations](https://learn.microsoft.com/en-us/azure/templates/microsoft.network/2025-07-01/networksecurityperimeters/loggingconfigurations)
 - [Event Hubs namespace associations](https://learn.microsoft.com/en-us/azure/event-hubs/network-security-perimeter)
 - [REST operations](https://github.com/Azure/azure-rest-api-specs/blob/main/specification/network/resource-manager/Microsoft.Network/Network/stable/2025-07-01/networkSecurityPerimeter.json)
-- [AzAPI 2.13.0 embedded schemas](https://github.com/Azure/terraform-provider-azapi/tree/v2.13.0/internal/azure/generated/network/microsoft.network/2025-07-01)
-- [AzAPI resource and timeouts](https://github.com/Azure/terraform-provider-azapi/blob/v2.13.0/docs/resources/resource.md)
+- [AzAPI 2.14.0 embedded schemas](https://github.com/Azure/terraform-provider-azapi/tree/v2.14.0/internal/azure/generated/network/microsoft.network/2025-07-01)
+- [AzAPI resource and timeouts](https://github.com/Azure/terraform-provider-azapi/blob/v2.14.0/docs/resources/resource.md)
 - [Terraform removed blocks](https://developer.hashicorp.com/terraform/language/block/removed)
 
 ## Mock tests

@@ -1,12 +1,12 @@
 # Validated provider and ARM contract
 
-The repository lock selects `azure/azapi` 2.13.0 and `hashicorp/azurerm` 5.14.0.
+The repository lock selects `azure/azapi` 2.14.0 and `hashicorp/azurerm` 5.14.0.
 
 ## AzureRM 5.14.0 gap
 
 `azurerm_api_management_backend` only represents a `Single` backend. It requires `protocol` and `url`, targets APIM API `2024-05-01`, and exposes no ARM `type`, `pool.services`, `pool.sessionAffinity`, or pool `failureResponse` fields. It therefore cannot manage a backend pool.
 
-## AzAPI 2.13.0 ARM contract
+## AzAPI 2.14.0 ARM contract
 
 The provider accepts `Microsoft.ApiManagement/service/backends` stable `2024-05-01` and preview versions through `2025-09-01-preview`.
 
@@ -26,8 +26,8 @@ The ARM backend contract does not contain a managed-identity credential field. A
 
 Authoritative references used for validation:
 
-- Azure/terraform-provider-azapi v2.13.0 resource schema:
-  `https://github.com/Azure/terraform-provider-azapi/blob/v2.13.0/docs/resources/Microsoft.ApiManagement_service_backends.md`
+- Azure/terraform-provider-azapi v2.14.0 resource schema:
+  `https://github.com/Azure/terraform-provider-azapi/blob/v2.14.0/docs/resources/Microsoft.ApiManagement_service_backends.md`
 - Azure REST API specification:
   `https://github.com/Azure/azure-rest-api-specs/tree/main/specification/apimanagement/resource-manager/Microsoft.ApiManagement/ApiManagement`
 - APIM backend and policy documentation:

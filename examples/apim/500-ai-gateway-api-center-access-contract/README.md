@@ -41,7 +41,7 @@ terraform -chdir=examples/tests/schema/api_center_arm plan -refresh=false -lock=
 ```
 
 The workflow mock uses the configuration path only and does not deploy Azure
-resources. The no-refresh schema plan exercises AzAPI 2.13's embedded ARM
+resources. The no-refresh schema plan exercises AzAPI 2.14's embedded ARM
 validator for every writable body without applying anything. Apply the example
 only after replacing `.invalid` placeholders and confirming the required APIM
 SKU and API Center quota.
