@@ -5,7 +5,7 @@ description: Execute and debug Terraform mock tests for Azure CAF modules. Use t
 
 # Mock Testing for Azure CAF Modules
 
-Mock tests validate that your Terraform module can successfully generate a plan without requiring actual Azure resources.
+Mock tests validate that your Terraform module can successfully generate a plan without requiring actual Azure resources, the Azure CLI, an Azure login, an access token, or an Azure subscription.
 
 ## Terraform MCP Integration
 
@@ -96,15 +96,33 @@ examples/
 
 **Mock tests validate syntax only** - they don't deploy to Azure.
 
-**For real deployments**, use terraform plan/apply in the examples directory:
+**For real deployments**, run Terraform from the examples directory. There are two
+flows; choose one:
 
-```bash
-# ✅ CORRECT - For real deployment
-cd examples
-terraform_with_var_files \
-  --dir /chaos_studio/100-simple-chaos-target/ \
-  --action plan
-```
+1. **Helper flow (`terraform_with_var_files`)** - quick plan, apply, and destroy. The
+   helper (`~/.local/share/terraform/scripts/terraform_with_var_files.sh`) loads every
+   `*.tfvars` file in the given directory, runs `terraform init`, selects or creates the
+   workspace passed with `--workspace` (default `default`), runs `terraform validate`,
+   and then runs `terraform <action>` with those var files. It adds `-auto-approve` only
+   for `apply`/`destroy` when `--auto auto` is passed. It does **not** support `-out`
+   saved plans or `-destroy` plans, so use the direct flow below when a reviewed saved
+   plan is required.
+
+   ```bash
+   # ✅ CORRECT - helper flow (--dir is relative to the current directory)
+   cd examples
+   source ~/.local/share/terraform/scripts/terraform_with_var_files.sh
+   terraform_with_var_files \
+     --dir ./chaos_studio/100-simple-chaos-target \
+     --action plan \
+     --workspace <isolated-workspace>
+   ```
+
+2. **Direct flow (saved plans)** - run `terraform -chdir=examples init`, `workspace`,
+   `plan -out=<file>`, and `apply <file>` yourself with explicit `-var-file` arguments
+   (see the verification steps below). This is the flow the repository workflows use,
+   for example `.github/workflows/standalone-regressor-tf100.yaml` plans with
+   `-var-file=<example>/*.tfvars` and `-out=<plan file>` and applies that saved plan.
 
 **For mock tests**, use terraform test command:
 
@@ -141,22 +159,90 @@ terraform test \
 
 **Alternative (single command)**: Use `terraform -chdir=examples test ...` if you don't want to change directories.
 
-### ⚠️ CRITICAL: Azure Subscription Verification (for real deployments only)
+### ⚠️ CRITICAL: Azure Subscription Verification (for real plan/apply/destroy only)
 
-**Mock tests do NOT require Azure subscription** (they use mock providers).
+**Mock tests require no Azure CLI, login, token, or subscription** because they
+use mock providers. Do not perform Azure authentication preflight commands for a
+mock test.
 
-**For REAL deployments (terraform plan/apply), ALWAYS verify subscription first:**
+For a real lifecycle test, a normal authenticated `az login` session is
+sufficient for Terraform's Azure CLI authentication. An access token request or
+direct ARM REST preflight is not required and must not be run.
 
-```bash
-# 1. Check current Azure subscription
-az account show --query "{subscriptionId:id, name:name, state:state}" -o table
+1. Run the read-only subscription check:
 
-# 2. Confirm with user this is correct
-# MUST get explicit confirmation before plan/apply
+   ```bash
+   az account show \
+     --query "{name:name,id:id,state:state}" \
+     -o json
+   ```
 
-# 3. Export for Terraform
-export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
-```
+2. Present the exact returned subscription **name**, **id**, and **state** to the
+   user. Require an explicit approval that all three values are correct and that
+   the subscription is the intended target. Do not infer approval, and do not
+   continue if the command fails or the subscription state is not `Enabled`.
+3. Only after that confirmation, export the confirmed subscription ID for
+   Terraform. Substitute the exact approved ID:
+
+   ```bash
+   export ARM_SUBSCRIPTION_ID="<confirmed-subscription-id>"
+   ```
+
+4. Use isolated state for the lifecycle test. Select a dedicated backend
+   workspace or key and ensure it cannot overwrite shared or production state.
+   Make no edits to existing Azure source resources. The saved-plan commands in
+   steps 5-8 use the direct flow and run from the `examples` directory:
+
+   ```bash
+   cd examples
+   terraform init
+   terraform workspace select <isolated-workspace> || terraform workspace new <isolated-workspace>
+   ```
+
+5. Save and review the apply plan before asking for apply approval. Pass every
+   variable file of the example explicitly:
+
+   ```bash
+   terraform plan \
+     -var-file=./<category>/<service>/<NNN>/configuration.tfvars \
+     -out=apply.tfplan
+   terraform show -no-color apply.tfplan
+   ```
+
+6. Obtain separate, explicit user approval after the saved plan is reviewed.
+   Apply only that approved plan (a saved plan already contains the variables):
+
+   ```bash
+   terraform apply apply.tfplan
+   ```
+
+7. Verify the deployed resources and run a follow-up plan with the same
+   `-var-file` arguments. For cleanup, create and review a saved destroy plan:
+
+   ```bash
+   terraform plan -destroy \
+     -var-file=./<category>/<service>/<NNN>/configuration.tfvars \
+     -out=destroy.tfplan
+   terraform show -no-color destroy.tfplan
+   ```
+
+8. Obtain separate, explicit approval for the reviewed destroy plan, then apply
+   it:
+
+   ```bash
+   terraform apply destroy.tfplan
+   terraform state list
+   ```
+
+   Confirm the state list is empty. Document any service-specific soft-delete
+   retention or resources that could not be removed, and retain cleanup evidence
+   outside tracked documentation. Never treat plan creation or apply approval as
+   destroy approval.
+
+   The helper flow cannot produce saved plans: `terraform_with_var_files --action
+   apply|destroy` runs `terraform apply|destroy` directly (add `--auto auto` only
+   after the corresponding plan has been reviewed and approved), then verify with
+   `--action output` or `terraform state list`.
 
 ### Basic Test Execution
 
