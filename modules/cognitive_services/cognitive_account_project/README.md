@@ -27,4 +27,9 @@ forward the project's computed managed-identity principal and tenant IDs, with
 `rbac_id` exposing the principal ID for CAF role mappings.
 
 Optional `settings.timeouts` accepts `create`, `read`, `update`, and `delete`
-operation durations.
+operation durations (defaults `30m`, `5m`, `30m`, `30m`).
+
+`settings` is a typed object: unknown attributes are ignored, `identity.type` must
+be `SystemAssigned`, `UserAssigned`, or `SystemAssigned, UserAssigned`, and a
+user-assigned identity requires `identity_ids`, `managed_identity_keys`, or
+`remote` identity keys.

@@ -77,3 +77,11 @@ module "caf" {
 | Name | Description |
 |------|-------------|
 |id|The ID of the API Management Service API Diagnostics Logs.|||
+
+## Migration notes
+
+The settings contract is stricter than in earlier releases. Review existing configurations before upgrading:
+
+- `identifier` must be `applicationinsights`. Earlier documentation also listed `azuremonitor`, but AzureRM 5.14 rejects it for API diagnostics because the provider internally defaults `operation_name_format`. Module validation now rejects it at plan time. Use an Application Insights logger for the API diagnostic; service diagnostics (`api_management_diagnostic`) still support `azuremonitor`.
+- `operation_name_format` no longer has a module default (the earlier documentation said it defaulted to `Name`). When omitted, the provider default is used. Set `Name` or `Url` explicitly to pin the value.
+- `metrics_enabled` is now supported and is sent only when set.

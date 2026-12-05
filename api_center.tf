@@ -5,7 +5,7 @@ module "api_center" {
   global_settings = local.global_settings
   client_config   = local.client_config
   settings        = each.value
-  base_tags       = local.global_settings.inherit_tags ? coalesce(local.global_settings.tags, {}) : {}
+  base_tags       = local.global_settings.inherit_tags
 
   remote_objects = {
     api_centers        = merge(lookup(var.remote_objects, "api_center", {}), lookup(var.remote_objects, "api_centers", {}))

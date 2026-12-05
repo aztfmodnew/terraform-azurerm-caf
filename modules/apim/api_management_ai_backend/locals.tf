@@ -1,9 +1,4 @@
 locals {
-  module_tag = {
-    module = basename(abspath(path.module))
-  }
-  tags = merge(var.base_tags, local.module_tag, try(var.settings.tags, {}))
-
   apim_lz_key = coalesce(try(var.settings.api_management.lz_key, null), var.client_config.landingzone_key)
   ai_lz_key   = coalesce(try(var.settings.ai_services.lz_key, null), var.client_config.landingzone_key)
   cognitive_lz_key = coalesce(

@@ -12,7 +12,7 @@ variable "remote_objects" {
   default     = {}
 }
 variable "base_tags" {
-  description = "Base tags merged with the module tag."
+  description = "Accepted for CAF module interface compatibility. API Management backend pools are ARM sub-resources without tags, so this value is not applied."
   type        = map(any)
   default     = {}
 }

@@ -475,3 +475,191 @@ run "preview_api_version_is_rejected" {
     }
   }
 }
+
+run "rbac_id_exposes_system_assigned_principal" {
+  command = plan
+  module {
+    source = "../modules/integration/api_center"
+  }
+
+  override_resource {
+    target          = azapi_resource.service[0]
+    override_during = plan
+    values = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-api-center/providers/Microsoft.ApiCenter/services/ai-api-center"
+      output = {
+        properties = {}
+        identity = {
+          type        = "SystemAssigned"
+          principalId = "00000000-0000-0000-0000-0000000000aa"
+          tenantId    = "00000000-0000-0000-0000-0000000000bb"
+        }
+      }
+    }
+  }
+
+  variables {
+    global_settings = { passthrough = true, random_length = 0, default_region = "region1", regions = { region1 = "westeurope" } }
+    client_config   = { landingzone_key = "local", subscription_id = "00000000-0000-0000-0000-000000000000" }
+    settings = {
+      name                = "ai-api-center"
+      resource_group_name = "rg-api-center"
+      identity            = { type = "SystemAssigned" }
+    }
+  }
+
+  assert {
+    condition     = output.rbac_id == "00000000-0000-0000-0000-0000000000aa"
+    error_message = "rbac_id must expose the service system-assigned principal ID for CAF role mappings."
+  }
+}
+
+run "rbac_id_is_null_without_identity" {
+  command = plan
+  module {
+    source = "../modules/integration/api_center"
+  }
+
+  override_resource {
+    target          = azapi_resource.service[0]
+    override_during = plan
+    values = {
+      id     = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-api-center/providers/Microsoft.ApiCenter/services/ai-api-center"
+      output = { properties = {} }
+    }
+  }
+
+  variables {
+    global_settings = { passthrough = true, random_length = 0, default_region = "region1", regions = { region1 = "westeurope" } }
+    client_config   = { landingzone_key = "local", subscription_id = "00000000-0000-0000-0000-000000000000" }
+    settings = {
+      name                = "ai-api-center"
+      resource_group_name = "rg-api-center"
+    }
+  }
+
+  assert {
+    condition     = output.rbac_id == null
+    error_message = "rbac_id must be null when the service has no identity."
+  }
+}
+
+run "rbac_id_is_null_for_referenced_service_without_identity" {
+  command = plan
+  module {
+    source = "../modules/integration/api_center"
+  }
+
+  variables {
+    global_settings = { passthrough = true, random_length = 0 }
+    client_config   = { landingzone_key = "local" }
+    remote_objects = {
+      api_centers = {
+        shared = {
+          catalog = { id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/shared/providers/Microsoft.ApiCenter/services/shared" }
+        }
+      }
+    }
+    settings = {
+      service = {
+        key    = "catalog"
+        lz_key = "shared"
+      }
+    }
+  }
+
+  assert {
+    condition     = output.rbac_id == null
+    error_message = "rbac_id must be null-safe for referenced services that expose no identity."
+  }
+}
+
+run "service_tags_follow_standard_inheritance" {
+  command = plan
+  module {
+    source = "../modules/integration/api_center"
+  }
+
+  variables {
+    base_tags = true
+    global_settings = {
+      passthrough    = true
+      random_length  = 0
+      default_region = "region1"
+      regions        = { region1 = "westeurope" }
+      tags           = { scope = "global", owner = "global" }
+    }
+    client_config = { landingzone_key = "local", subscription_id = "00000000-0000-0000-0000-000000000000" }
+    remote_objects = {
+      resource_groups = {
+        local = {
+          catalog = {
+            name     = "rg-api-center"
+            location = "westeurope"
+            tags     = { owner = "resource-group", cost_center = "platform" }
+          }
+        }
+      }
+    }
+    settings = {
+      name           = "ai-api-center"
+      resource_group = { key = "catalog" }
+      tags           = { team = "gateway" }
+    }
+  }
+
+  assert {
+    condition = (
+      azapi_resource.service[0].tags.scope == "global" &&
+      azapi_resource.service[0].tags.owner == "resource-group" &&
+      azapi_resource.service[0].tags.cost_center == "platform" &&
+      azapi_resource.service[0].tags.team == "gateway" &&
+      azapi_resource.service[0].tags.module == "api_center"
+    )
+    error_message = "With base_tags enabled, tags must merge global, resource group, module and settings tags in increasing precedence."
+  }
+}
+
+run "service_tags_do_not_inherit_when_disabled" {
+  command = plan
+  module {
+    source = "../modules/integration/api_center"
+  }
+
+  variables {
+    base_tags = false
+    global_settings = {
+      passthrough    = true
+      random_length  = 0
+      default_region = "region1"
+      regions        = { region1 = "westeurope" }
+      tags           = { scope = "global" }
+    }
+    client_config = { landingzone_key = "local", subscription_id = "00000000-0000-0000-0000-000000000000" }
+    remote_objects = {
+      resource_groups = {
+        local = {
+          catalog = {
+            name     = "rg-api-center"
+            location = "westeurope"
+            tags     = { cost_center = "platform" }
+          }
+        }
+      }
+    }
+    settings = {
+      name           = "ai-api-center"
+      resource_group = { key = "catalog" }
+      tags           = { team = "gateway" }
+    }
+  }
+
+  assert {
+    condition = (
+      !contains(keys(azapi_resource.service[0].tags), "scope") &&
+      !contains(keys(azapi_resource.service[0].tags), "cost_center") &&
+      azapi_resource.service[0].tags.team == "gateway"
+    )
+    error_message = "Without base_tags, only module and settings tags may be applied."
+  }
+}
