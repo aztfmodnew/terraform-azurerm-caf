@@ -18,8 +18,19 @@ resource "azurerm_application_insights_web_test" "appiwt" {
   configuration           = var.settings.configuration
   frequency               = try(var.settings.frequency, null)
   timeout                 = try(var.settings.timeout, null)
-  enabled                 = try(var.settings.enabled)
+  enabled                 = try(var.settings.enabled, null)
   retry_enabled           = try(var.settings.retry_enabled, null)
   description             = try(var.settings.description, null)
   tags                    = local.tags
+
+  dynamic "timeouts" {
+    for_each = try(var.settings.timeouts, null) == null ? [] : [var.settings.timeouts]
+
+    content {
+      create = try(timeouts.value.create, null)
+      read   = try(timeouts.value.read, null)
+      update = try(timeouts.value.update, null)
+      delete = try(timeouts.value.delete, null)
+    }
+  }
 }
