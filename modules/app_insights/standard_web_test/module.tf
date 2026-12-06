@@ -1,4 +1,6 @@
-data "azurecaf_name" "appiwt" {
+# The CAF name keeps the classic web test resource type: the slug (and so the physical name) of the tests
+# created by the previous AzAPI implementation is preserved.
+resource "azurecaf_name" "appiwt" {
   name          = var.name
   resource_type = "azurerm_application_insights_web_test"
   prefixes      = var.global_settings.prefixes
@@ -8,48 +10,56 @@ data "azurecaf_name" "appiwt" {
   use_slug      = var.global_settings.use_slug
 }
 
-resource "azapi_resource" "appiwt" {
-  type                 = "Microsoft.Insights/webtests@2022-06-15"
-  name                 = data.azurecaf_name.appiwt.result
-  tags                 = local.tags
-  parent_id            = var.resource_group_id
-  location             = var.location
-  ignore_null_property = true
-  body = {
-    kind = "standard"
-    properties = {
-      Kind               = "standard"
-      Name               = var.name
-      SyntheticMonitorId = data.azurecaf_name.appiwt.result
-      Description        = try(var.settings.description, "")
-      Enabled            = try(var.settings.enabled, true)
-      Frequency          = try(var.settings.frequency, 300)
-      Timeout            = try(var.settings.timeout, 30)
-      RetryEnabled       = try(var.settings.retry_enabled, true)
-      Locations          = [for location in var.settings.geo_locations : { Id = location }]
-      Configuration = try(var.settings.configuration.web_test, null) == null ? null : {
-        WebTest = var.settings.configuration.web_test
-      }
+resource "azurerm_application_insights_standard_web_test" "appiwt" {
+  name                    = azurecaf_name.appiwt.result
+  location                = var.location
+  resource_group_name     = local.resource_group_name
+  application_insights_id = var.application_insights_id
+  geo_locations           = var.settings.geo_locations
+  description             = var.settings.description
+  enabled                 = var.settings.enabled
+  frequency               = var.settings.frequency
+  timeout                 = var.settings.timeout
+  retry_enabled           = var.settings.retry_enabled
+  tags                    = local.tags
 
-      Request = {
-        RequestUrl             = var.settings.request_url
-        Headers                = try(var.settings.request_headers, null)
-        HttpVerb               = try(var.settings.http_verb, "GET")
-        RequestBody            = try(var.settings.request_body, null)
-        FollowRedirects        = try(var.settings.follow_redirects, null)
-        ParseDependentRequests = try(var.settings.parse_dependent_requests, false)
-      }
-      ValidationRules = {
-        ExpectedHttpStatusCode        = try(var.settings.expected_http_status_code, 200)
-        IgnoreHttpStatusCode          = try(var.settings.ignore_http_status_code, null)
-        ContentValidation             = try(var.settings.content_validation, null)
-        SSLCheck                      = try(var.settings.ssl_check_enabled, false)
-        SSLCertRemainingLifetimeCheck = try(var.settings.ssl_cert_remaining_lifetime_check, null)
+  request {
+    url                              = var.settings.request_url
+    http_verb                        = var.settings.http_verb
+    body                             = var.settings.request_body
+    follow_redirects_enabled         = var.settings.follow_redirects
+    parse_dependent_requests_enabled = var.settings.parse_dependent_requests
+
+    dynamic "header" {
+      for_each = var.settings.request_headers == null ? [] : var.settings.request_headers
+
+      content {
+        name  = header.value.key
+        value = header.value.value
       }
     }
   }
+
+  validation_rules {
+    expected_status_code        = var.settings.expected_http_status_code
+    ignore_status_code          = var.settings.ignore_http_status_code
+    ssl_check_enabled           = var.settings.ssl_check_enabled
+    ssl_cert_remaining_lifetime = var.settings.ssl_cert_remaining_lifetime_check
+
+    dynamic "content" {
+      for_each = var.settings.content_validation == null ? [] : [var.settings.content_validation]
+
+      content {
+        content_match      = content.value.ContentMatch
+        ignore_case        = content.value.IgnoreCase
+        pass_if_text_found = content.value.PassIfTextFound
+      }
+    }
+  }
+
   dynamic "timeouts" {
     for_each = try(var.settings.timeouts, null) == null ? [] : [var.settings.timeouts]
+
     content {
       create = try(timeouts.value.create, null)
       read   = try(timeouts.value.read, null)

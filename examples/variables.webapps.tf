@@ -15,6 +15,31 @@ variable "azurerm_application_insights" {
   default = {}
 }
 
+variable "azurerm_application_insights_analytics_item" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_application_insights_api_key" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_application_insights_smart_detection_rule" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_application_insights_workbook" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_application_insights_workbook_template" {
+  type    = any
+  default = {}
+}
+
 variable "azurerm_application_insights_web_test" {
   type    = any
   default = {}

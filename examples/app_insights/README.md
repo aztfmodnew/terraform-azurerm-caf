@@ -6,6 +6,11 @@ examples and snippets below predate this interface. See the
 [module contract](../../modules/app_insights/README.md) for supported access,
 profiler and timeout settings, workspace resolution, and local test commands.
 
+Dedicated examples: `100-simple`, `100-all-attributes`, `101`, `102`,
+`103-web-test` (classic and standard availability tests),
+`104-analytics-and-keys` (analytics items, API keys and smart detection rules)
+and `105-workbooks` (workbook templates and workbooks).
+
 This module is part of the Cloud Adoption Framework landing zones for Azure on Terraform.
 
 You can instantiate it directly using the following parameters:

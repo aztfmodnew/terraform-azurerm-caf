@@ -32,6 +32,98 @@ output "application_insights" {
   sensitive = true
 }
 
+module "azurerm_application_insights_analytics_item" {
+  source   = "./modules/app_insights/analytics_item"
+  for_each = local.webapp.azurerm_application_insights_analytics_item
+
+  global_settings = local.global_settings
+  client_config   = local.client_config
+  settings        = each.value
+  remote_objects = {
+    application_insights = local.combined_objects_application_insights
+  }
+}
+
+output "azurerm_application_insights_analytics_item" {
+  value = module.azurerm_application_insights_analytics_item
+}
+
+module "azurerm_application_insights_api_key" {
+  source   = "./modules/app_insights/api_key"
+  for_each = local.webapp.azurerm_application_insights_api_key
+
+  global_settings = local.global_settings
+  client_config   = local.client_config
+  settings        = each.value
+  remote_objects = {
+    application_insights = local.combined_objects_application_insights
+  }
+}
+
+output "azurerm_application_insights_api_key" {
+  value     = module.azurerm_application_insights_api_key
+  sensitive = true
+}
+
+module "azurerm_application_insights_smart_detection_rule" {
+  source   = "./modules/app_insights/smart_detection_rule"
+  for_each = local.webapp.azurerm_application_insights_smart_detection_rule
+
+  global_settings = local.global_settings
+  client_config   = local.client_config
+  settings        = each.value
+  remote_objects = {
+    application_insights = local.combined_objects_application_insights
+  }
+}
+
+output "azurerm_application_insights_smart_detection_rule" {
+  value = module.azurerm_application_insights_smart_detection_rule
+}
+
+module "azurerm_application_insights_workbook" {
+  source   = "./modules/app_insights/workbook"
+  for_each = local.webapp.azurerm_application_insights_workbook
+
+  global_settings = local.global_settings
+  client_config   = local.client_config
+  settings        = each.value
+  location = try(
+    each.value.location,
+    local.combined_objects_resource_groups[try(each.value.resource_group.lz_key, local.client_config.landingzone_key)][try(each.value.resource_group.key, each.value.resource_group_key)].location
+  )
+  resource_group      = try(each.value.resource_group, {})
+  resource_group_name = can(each.value.resource_group.name) || can(each.value.resource_group_name) ? try(each.value.resource_group.name, each.value.resource_group_name) : local.combined_objects_resource_groups[try(each.value.resource_group.lz_key, local.client_config.landingzone_key)][try(each.value.resource_group_key, each.value.resource_group.key)].name
+  base_tags           = local.global_settings.inherit_tags
+  remote_objects = {
+    managed_identities = local.combined_objects_managed_identities
+  }
+}
+
+output "azurerm_application_insights_workbook" {
+  value = module.azurerm_application_insights_workbook
+}
+
+module "azurerm_application_insights_workbook_template" {
+  source   = "./modules/app_insights/workbook_template"
+  for_each = local.webapp.azurerm_application_insights_workbook_template
+
+  global_settings = local.global_settings
+  client_config   = local.client_config
+  settings        = each.value
+  location = try(
+    each.value.location,
+    local.combined_objects_resource_groups[try(each.value.resource_group.lz_key, local.client_config.landingzone_key)][try(each.value.resource_group.key, each.value.resource_group_key)].location
+  )
+  resource_group      = try(each.value.resource_group, {})
+  resource_group_name = can(each.value.resource_group.name) || can(each.value.resource_group_name) ? try(each.value.resource_group.name, each.value.resource_group_name) : local.combined_objects_resource_groups[try(each.value.resource_group.lz_key, local.client_config.landingzone_key)][try(each.value.resource_group_key, each.value.resource_group.key)].name
+  base_tags           = local.global_settings.inherit_tags
+}
+
+output "azurerm_application_insights_workbook_template" {
+  value = module.azurerm_application_insights_workbook_template
+}
+
 module "azurerm_application_insights_web_test" {
   source   = "./modules/app_insights/web_test"
   for_each = local.webapp.azurerm_application_insights_web_test
@@ -51,7 +143,7 @@ module "azurerm_application_insights_standard_web_test" {
 
   name                    = lookup(each.value, "name", null)
   location                = can(local.global_settings.regions[each.value.region]) ? local.global_settings.regions[each.value.region] : local.combined_objects_resource_groups[try(each.value.resource_group.lz_key, local.client_config.landingzone_key)][try(each.value.resource_group.key, each.value.resource_group_key)].location
-  resource_group_id       = can(each.value.resource_group.name) || can(each.value.resource_group_name) ? try(each.value.resource_group.name, each.value.resource_group_name) : local.combined_objects_resource_groups[try(each.value.resource_group.lz_key, local.client_config.landingzone_key)][try(each.value.resource_group_key, each.value.resource_group.key)].id
+  resource_group_name     = can(each.value.resource_group.name) || can(each.value.resource_group_name) ? try(each.value.resource_group.name, each.value.resource_group_name) : local.combined_objects_resource_groups[try(each.value.resource_group.lz_key, local.client_config.landingzone_key)][try(each.value.resource_group_key, each.value.resource_group.key)].name
   application_insights_id = can(each.value.application_insights_id) ? try(each.value.application_insights_id, null) : local.combined_objects_application_insights[try(each.value.application_insights.lz_key, local.client_config.landingzone_key)][try(each.value.application_insights_key, each.value.application_insights.key)].id
 
   global_settings = local.global_settings

@@ -27,8 +27,20 @@ authentication requires Microsoft Entra-authenticated telemetry clients.
 Private connectivity is provided through Azure Monitor Private Link Scope,
 not a private endpoint attached directly to the component.
 
+## Submodules
+
+| Submodule | Resource |
+| --- | --- |
+| [`analytics_item`](./analytics_item/README.md) | `azurerm_application_insights_analytics_item` |
+| [`api_key`](./api_key/README.md) | `azurerm_application_insights_api_key` |
+| [`smart_detection_rule`](./smart_detection_rule/README.md) | `azurerm_application_insights_smart_detection_rule` |
+| [`standard_web_test`](./standard_web_test/README.md) | `azurerm_application_insights_standard_web_test` |
+| [`web_test`](./web_test/README.md) | `azurerm_application_insights_web_test` (classic, legacy) |
+| [`workbook`](./workbook/README.md) | `azurerm_application_insights_workbook` |
+| [`workbook_template`](./workbook_template/README.md) | `azurerm_application_insights_workbook_template` |
+
 References:
-- [AzureRM Application Insights resource](https://registry.terraform.io/providers/hashicorp/azurerm/5.9.0/docs/resources/application_insights)
+- [AzureRM Application Insights resource](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/application_insights)
 - [Microsoft Entra authentication](https://learn.microsoft.com/azure/azure-monitor/app/azure-ad-authentication)
 - [Azure Monitor Private Link](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security)
 
