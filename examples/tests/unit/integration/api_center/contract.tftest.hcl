@@ -131,7 +131,7 @@ run "stable_api_center_hierarchy" {
   }
   assert {
     condition     = azapi_resource.service[0].type == "Microsoft.ApiCenter/services@2024-03-01"
-    error_message = "The service must use the stable 2024-03-01 ARM contract and never AzureRM 5.14."
+    error_message = "The service must use the stable 2024-03-01 ARM contract and never AzureRM 5.16."
   }
   assert {
     condition     = azapi_resource.service[0].body.identity.type == "SystemAssigned"

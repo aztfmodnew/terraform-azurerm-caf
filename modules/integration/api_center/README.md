@@ -10,7 +10,7 @@ AzAPI 2.14.0:
 5. API deployment
 6. optional service metadata schema
 
-AzureRM 5.14 has no API Center resources, so this module deliberately uses
+AzureRM 5.16 has no API Center resources, so this module deliberately uses
 AzAPI. Every resource and the `importSpecification` action use the stable ARM
 API version **`2024-03-01`**. The 2024-06-01 preview only adds API sources and
 soft-delete restore behavior; neither is required for this registration

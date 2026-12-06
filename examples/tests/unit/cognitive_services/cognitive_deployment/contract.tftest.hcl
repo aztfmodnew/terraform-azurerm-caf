@@ -46,6 +46,6 @@ run "complete_deployment_contract" {
       azurerm_cognitive_deployment.service.timeouts.update == "35m" &&
       azurerm_cognitive_deployment.service.timeouts.delete == "25m"
     )
-    error_message = "The deployment must retain the AzureRM 5.14 throughput and timeout contract."
+    error_message = "The deployment must retain the AzureRM 5.16 throughput and timeout contract."
   }
 }

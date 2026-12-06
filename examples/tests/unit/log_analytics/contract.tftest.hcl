@@ -78,7 +78,7 @@ run "workspace_complete_azure_5_14_contract" {
       azurerm_log_analytics_workspace.law.timeouts.update == "45m" &&
       azurerm_log_analytics_solution.solution["ContainerInsights"].timeouts.update == "40m"
     )
-    error_message = "All AzureRM 5.14 Log Analytics workspace and solution attributes must reach the resources."
+    error_message = "All AzureRM 5.16 Log Analytics workspace and solution attributes must reach the resources."
   }
 }
 

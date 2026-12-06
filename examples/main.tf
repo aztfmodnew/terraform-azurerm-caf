@@ -13,7 +13,7 @@ terraform {
     }
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 5.14.0"
+      version = "~> 5.16.0"
     }
   }
   required_version = ">= 1.6.0"

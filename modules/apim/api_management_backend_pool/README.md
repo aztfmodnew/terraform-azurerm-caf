@@ -1,6 +1,6 @@
 # APIM backend pool
 
-Creates a `Microsoft.ApiManagement/service/backends` resource with `type = "Pool"` through AzAPI 2.14.0. AzureRM 5.14.0 lacks a pool argument and requires `protocol` plus `url`, so it cannot represent this ARM resource shape.
+Creates a `Microsoft.ApiManagement/service/backends` resource with `type = "Pool"` through AzAPI 2.14.0. AzureRM 5.16.0 lacks a pool argument and requires `protocol` plus `url`, so it cannot represent this ARM resource shape.
 
 Members resolve by:
 

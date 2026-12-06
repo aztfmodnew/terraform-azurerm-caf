@@ -1,7 +1,7 @@
 # API Management group user membership
 
 Creates `azurerm_api_management_group_user`, matching all official AzureRM
-**5.14.0** arguments and supported timeout operations.
+**5.16.0** arguments and supported timeout operations.
 
 ## Inputs
 
@@ -42,7 +42,7 @@ terraform -chdir=examples init -backend=false -test-directory=tests/unit/apim/ap
 terraform -chdir=examples test -test-directory=tests/unit/apim/api_management_group_user -no-color
 ```
 
-From the root with Terraform >=1.9 and AzureRM 5.14.0. Both providers are mocked;
+From the root with Terraform >=1.9 and AzureRM 5.16.0. Both providers are mocked;
 all commands plan. Tests assert local/remote parent resolution, ID-only group
 outputs, ARM-to-logical user ID normalization, direct precedence and timeouts. Azure membership and
 parent-service consistency are not proven by a mock plan.

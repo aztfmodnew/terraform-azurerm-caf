@@ -11,7 +11,7 @@ consume direct ARM IDs. Private connectivity is separate from APIM VNet
 injection; existing `virtual_network_type`, `virtual_network_configuration`,
 and public-access controls remain unchanged.
 
-AzureRM 5.14 does not define an
+AzureRM 5.16 does not define an
 `azurerm_api_management_private_endpoint` resource. Do not replace the
 standard private endpoint with AzAPI. Microsoft supports inbound Private Link
 for Developer, Basic, Standard, Standard v2, Premium, and Premium v2, with only

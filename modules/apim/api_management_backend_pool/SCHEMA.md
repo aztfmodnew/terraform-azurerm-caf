@@ -1,8 +1,8 @@
 # Validated provider and ARM contract
 
-The repository lock selects `azure/azapi` 2.14.0 and `hashicorp/azurerm` 5.14.0.
+The repository lock selects `azure/azapi` 2.14.0 and `hashicorp/azurerm` 5.16.0.
 
-## AzureRM 5.14.0 gap
+## AzureRM 5.16.0 gap
 
 `azurerm_api_management_backend` only represents a `Single` backend. It requires `protocol` and `url`, targets APIM API `2024-05-01`, and exposes no ARM `type`, `pool.services`, `pool.sessionAffinity`, or pool `failureResponse` fields. It therefore cannot manage a backend pool.
 

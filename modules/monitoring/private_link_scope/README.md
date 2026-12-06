@@ -6,7 +6,7 @@ private endpoint integration.
 
 ## Features
 
-- All AzureRM 5.14 AMPLS access-mode, tag, and timeout settings.
+- All AzureRM 5.16 AMPLS access-mode, tag, and timeout settings.
 - Log Analytics, Application Insights, or direct linked-resource IDs.
 - Scoped-service create, read, and delete timeouts.
 - CAF naming for the scope and every scoped service.
