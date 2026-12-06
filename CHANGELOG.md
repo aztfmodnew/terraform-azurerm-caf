@@ -1,7 +1,9 @@
-# [5.0.2](https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.0.1...5.0.2) (2026-12-05)
+# [5.0.2](https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.0.1...5.0.2) (2026-12-06)
 
 ## What's Changed
 
+- chore(azurerm): bump provider constraint to ~> 5.16.0 @rfernandezdo (#276)
+- Improve Copilot workflow guidance @rfernandezdo (#269)
 - fix(examples): declare private\_endpoints in the api\_management variable type @rfernandezdo (#274)
 - fix(ai-gateway): review follow-ups (typed settings, API Center rbac\_id/tags, docs) @rfernandezdo (#273)
 - fix(app-insights): make legacy web test enabled optional @rfernandezdo (#271)
@@ -17,10 +19,12 @@
 
 ## 📖 Documentation
 
+- docs: update changelog for 5.0.2 @[github-actions[bot]](https://github.com/apps/github-actions) (#253)
 - docs: update changelog for 5.0.1 @[github-actions[bot]](https://github.com/apps/github-actions) (#212)
 
 ## 🧹 Maintenance
 
+- build(deps): update azure/azapi requirement from ~> 2.13.0 to ~> 2.14.0 @[dependabot[bot]](https://github.com/apps/dependabot) (#259)
 - chore(deps): bump actions/setup-python from 6 to 7 in /.github/workflows @[dependabot[bot]](https://github.com/apps/dependabot) (#202)
 - build(deps): bump reviewdog/action-tflint from 1.25.0 to 1.29.0 in /.github/workflows @[dependabot[bot]](https://github.com/apps/dependabot) (#257)
 
