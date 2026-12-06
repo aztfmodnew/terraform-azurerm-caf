@@ -65,5 +65,19 @@ azurerm_application_insights_standard_web_test = {
     timeouts                          = { create = "15m" }
     ssl_check_enabled                 = true
     ssl_cert_remaining_lifetime_check = 30
+    http_verb                         = "GET"
+    follow_redirects                  = true
+    expected_http_status_code         = 200
+    request_headers = [
+      {
+        key   = "Accept-Language"
+        value = "en-US"
+      }
+    ]
+    content_validation = {
+      ContentMatch    = "Microsoft"
+      IgnoreCase      = true
+      PassIfTextFound = true
+    }
   }
 }

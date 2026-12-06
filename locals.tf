@@ -488,11 +488,16 @@ locals {
   }
 
   webapp = {
-    app_service_environments                       = try(var.webapp.app_service_environments, {})
-    app_service_environments_v3                    = try(var.webapp.app_service_environments_v3, {})
-    azurerm_application_insights                   = try(var.webapp.azurerm_application_insights, {})
-    azurerm_application_insights_web_test          = try(var.webapp.azurerm_application_insights_web_test, {})
-    azurerm_application_insights_standard_web_test = try(var.webapp.azurerm_application_insights_standard_web_test, {})
+    app_service_environments                          = try(var.webapp.app_service_environments, {})
+    app_service_environments_v3                       = try(var.webapp.app_service_environments_v3, {})
+    azurerm_application_insights                      = try(var.webapp.azurerm_application_insights, {})
+    azurerm_application_insights_analytics_item       = try(var.webapp.azurerm_application_insights_analytics_item, {})
+    azurerm_application_insights_api_key              = try(var.webapp.azurerm_application_insights_api_key, {})
+    azurerm_application_insights_smart_detection_rule = try(var.webapp.azurerm_application_insights_smart_detection_rule, {})
+    azurerm_application_insights_workbook             = try(var.webapp.azurerm_application_insights_workbook, {})
+    azurerm_application_insights_workbook_template    = try(var.webapp.azurerm_application_insights_workbook_template, {})
+    azurerm_application_insights_web_test             = try(var.webapp.azurerm_application_insights_web_test, {})
+    azurerm_application_insights_standard_web_test    = try(var.webapp.azurerm_application_insights_standard_web_test, {})
 
     linux_function_apps   = try(var.webapp.linux_function_apps, {})
     linux_web_apps        = try(var.webapp.linux_web_apps, {})

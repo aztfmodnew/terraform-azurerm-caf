@@ -8,9 +8,16 @@ variable "location" {
   type        = string
 }
 
-variable "resource_group_id" {
-  description = "(Required) The id of the resource group in which to create the Application Insights WebTest. Changing this forces a new resource."
+variable "resource_group_name" {
+  description = "(Optional) The name of the resource group in which to create the Application Insights WebTest. Changing this forces a new resource. Required unless the deprecated `resource_group_id` is provided."
   type        = string
+  default     = null
+}
+
+variable "resource_group_id" {
+  description = "(Deprecated) The ID of the resource group in which to create the Application Insights WebTest. Use `resource_group_name` instead; when only this input is set, the resource group name is derived from it."
+  type        = string
+  default     = null
 }
 
 variable "application_insights_id" {
@@ -32,7 +39,7 @@ variable "base_tags" {
 
 variable "settings" {
   description = <<DESCRIPTION
-Settings for a Standard WebTest (`Microsoft.Insights/webtests@2022-06-15`).
+Settings for a Standard WebTest (`azurerm_application_insights_standard_web_test`).
 
 Required:
   - request_url - (string) Absolute URL the test calls. Maps to `Request.RequestUrl`.
@@ -47,21 +54,24 @@ Optional:
   - timeout - (number) Seconds before a single run is considered failed.
     Defaults to `30`.
   - retry_enabled - (bool) Retry once on failure before alerting. Defaults to `true`.
-  - request_headers - (list(object)) ARM `HeaderField` entries, each with the
-    lowercase ARM attributes `key` and `value`. Defaults to null (no headers).
-  - http_verb - (string) HTTP verb sent by the test. ARM types this as a
-    free-form string; the portal uses `GET` and `POST`. Defaults to `GET`.
-  - request_body - (string) Base64 encoded request body. Defaults to null.
-  - follow_redirects - (bool) Follow HTTP redirects. Defaults to null, leaving
-    the service default in place.
+  - request_headers - (list(object)) Request headers, each with a `key` (the
+    header name) and a `value`. Defaults to null (no headers).
+  - http_verb - (string) HTTP verb sent by the test: `GET`, `POST`, `PUT`,
+    `PATCH`, `DELETE`, `HEAD` or `OPTIONS`. Defaults to `GET`.
+  - request_body - (string) Request body. The provider base64 encodes it when
+    it is not already base64 encoded. Defaults to null.
+  - follow_redirects - (bool) Follow HTTP redirects. Defaults to `false`, the
+    effective behavior of the previous AzAPI implementation (the provider's own
+    default is `true`).
   - parse_dependent_requests - (bool) Also load dependent requests such as
     images and scripts. Defaults to `false`.
-  - expected_http_status_code - (number) Status code treated as success.
-    Defaults to `200`.
+  - expected_http_status_code - (number) Status code treated as success; `0`
+    means any response code below 400. Defaults to `200`. Ignored when
+    `ignore_http_status_code` is `true`.
   - ignore_http_status_code - (bool) Ignore the returned status code entirely.
-    Defaults to null (the status code is evaluated).
-  - content_validation - (object) Response body check, using the ARM attribute
-    names:
+    Defaults to null, which lets the provider apply its default (`false`).
+  - content_validation - (object) Response body check. The attribute names are
+    kept in the legacy PascalCase form:
       - ContentMatch - (string, required) Text that must be present or absent.
       - IgnoreCase - (bool) Case-insensitive match. Defaults to null.
       - PassIfTextFound - (bool) `true` passes when the text is found, `false`
@@ -69,9 +79,11 @@ Optional:
   - ssl_check_enabled - (bool) Validate the TLS certificate. Defaults to `false`.
   - ssl_cert_remaining_lifetime_check - (number) Fail when the certificate
     expires in fewer than this many days. Requires `ssl_check_enabled = true`
-    and a positive value. Defaults to null.
-  - configuration - (object) Optional raw WebTest definition:
-      - web_test - (string) XML WebTest document sent as `Configuration.WebTest`.
+    and a value between 1 and 365. Defaults to null.
+  - configuration - (object) Deprecated and ignored. It was sent as the raw
+    `Configuration.WebTest` document by the previous AzAPI implementation, which
+    the native resource does not support; a warning is reported when it is set:
+      - web_test - (string) Ignored XML WebTest document.
   - tags - (map(string)) Additional resource tags merged over the inherited tags.
   - timeouts - (object) Terraform CRUD timeouts (`create`, `read`, `update`,
     `delete`). Defaults to null, which uses the provider defaults.
@@ -90,7 +102,7 @@ DESCRIPTION
     })))
     http_verb                 = optional(string, "GET")
     request_body              = optional(string)
-    follow_redirects          = optional(bool)
+    follow_redirects          = optional(bool, false)
     parse_dependent_requests  = optional(bool, false)
     expected_http_status_code = optional(number, 200)
     ignore_http_status_code   = optional(bool)
@@ -119,7 +131,12 @@ DESCRIPTION
   }
 
   validation {
-    condition     = var.settings.ssl_cert_remaining_lifetime_check == null ? true : var.settings.ssl_check_enabled && var.settings.ssl_cert_remaining_lifetime_check > 0
-    error_message = "Certificate lifetime checks require SSL checking and a positive number of days."
+    condition     = var.settings.ssl_cert_remaining_lifetime_check == null ? true : var.settings.ssl_check_enabled && var.settings.ssl_cert_remaining_lifetime_check >= 1 && var.settings.ssl_cert_remaining_lifetime_check <= 365
+    error_message = "Certificate lifetime checks require SSL checking and a number of days between 1 and 365."
+  }
+
+  validation {
+    condition     = contains(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"], var.settings.http_verb)
+    error_message = "http_verb must be one of GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS."
   }
 }
