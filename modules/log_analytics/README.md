@@ -5,7 +5,7 @@ Deploys `azurerm_log_analytics_workspace` and optional
 
 ## Workspace inputs
 
-`log_analytics` supports the AzureRM 5.14 workspace arguments, including:
+`log_analytics` supports the AzureRM 5.16 workspace arguments, including:
 
 - `allow_resource_only_permissions`, `cmk_for_query_forced`,
   `data_collection_rule_id`, `immediate_data_purge_on_30_days_enabled`, and
@@ -35,7 +35,7 @@ the configured solution IDs.
 
 ## Tests
 
-The focused AzureRM 5.14 contract is:
+The focused AzureRM 5.16 contract is:
 
 ```bash
 terraform -chdir=examples test \

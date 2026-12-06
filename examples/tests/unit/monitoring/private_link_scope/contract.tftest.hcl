@@ -155,7 +155,7 @@ run "preserves_azure_5_14_defaults" {
       azurerm_monitor_private_link_scope.scope.query_access_mode == "Open" &&
       azurerm_monitor_private_link_scoped_service.scoped_service["direct"].name == "private-monitoring"
     )
-    error_message = "Omitted AMPLS access modes must retain AzureRM 5.14 Open defaults and CAF naming must apply."
+    error_message = "Omitted AMPLS access modes must retain AzureRM 5.16 Open defaults and CAF naming must apply."
   }
 }
 
