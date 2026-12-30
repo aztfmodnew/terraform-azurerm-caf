@@ -1,4 +1,17 @@
-# Split from variables.tf - group: networking
+variable "load_balancers" {
+  type    = any
+  default = {}
+}
+
+variable "relay_hybrid_connection" {
+  type    = any
+  default = {}
+}
+
+variable "relay_namespace" {
+  type    = any
+  default = {}
+}
 
 variable "network_managers" {
   default = {}
@@ -91,11 +104,6 @@ variable "vnets" {
 }
 
 variable "virtual_subnets" {
-  type    = any
-  default = {}
-}
-
-variable "bastion_hosts" {
   type    = any
   default = {}
 }
@@ -316,6 +324,92 @@ variable "private_dns_resolver_forwarding_rules" {
 }
 
 variable "private_dns_resolver_virtual_network_links" {
+  type    = any
+  default = {}
+}
+
+variable "subnet_service_endpoint_storage_policies" {
+  type    = any
+  default = {}
+}
+
+variable "ddos_services" {
+  type    = any
+  default = {}
+}
+
+variable "virtual_network_gateways" {
+  type    = any
+  default = {}
+}
+
+variable "virtual_network_gateway_connections" {
+  type    = any
+  default = {}
+}
+
+variable "local_network_gateways" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_firewalls" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_firewall_network_rule_collection_definition" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_firewall_application_rule_collection_definition" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_firewall_nat_rule_collection_definition" {
+  type    = any
+  default = {}
+}
+
+variable "application_security_groups" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_firewall_policies" {
+  type    = any
+  default = {}
+}
+
+variable "azurerm_firewall_policy_rule_collection_groups" {
+  type    = any
+  default = {}
+}
+
+variable "vhub_peerings" {
+  description = "Use virtual_hub_connections instead of vhub_peerings. It will be removed in version 6.0"
+  type        = any
+  default     = {}
+}
+
+variable "traffic_manager_azure_endpoint" {
+  type    = any
+  default = {}
+}
+
+variable "traffic_manager_external_endpoint" {
+  type    = any
+  default = {}
+}
+
+variable "traffic_manager_nested_endpoint" {
+  type    = any
+  default = {}
+}
+
+variable "traffic_manager_profile" {
   type    = any
   default = {}
 }
