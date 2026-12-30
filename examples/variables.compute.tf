@@ -1,5 +1,3 @@
-# Split from variables.tf - group: compute
-
 variable "virtual_machines" {
   type    = any
   default = {}
@@ -46,11 +44,6 @@ variable "availability_sets" {
 }
 
 variable "proximity_placement_groups" {
-  type    = any
-  default = {}
-}
-
-variable "load_balancers" {
   type    = any
   default = {}
 }
@@ -106,6 +99,46 @@ variable "vmware_express_route_authorizations" {
 }
 
 variable "aro_clusters" {
+  type    = any
+  default = {}
+}
+
+variable "machine_learning_compute_instance" {
+  type    = any
+  default = {}
+}
+
+variable "runbooks" {
+  type    = any
+  default = {}
+}
+
+variable "bastion_hosts" {
+  type    = any
+  default = {}
+}
+
+variable "container_app_environments" {
+  type    = any
+  default = {}
+}
+
+variable "container_app_environment_certificates" {
+  type    = any
+  default = {}
+}
+
+variable "container_app_dapr_components" {
+  type    = any
+  default = {}
+}
+
+variable "container_apps" {
+  type    = any
+  default = {}
+}
+
+variable "container_app_environment_storages" {
   type    = any
   default = {}
 }

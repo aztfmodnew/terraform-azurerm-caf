@@ -1,5 +1,3 @@
-# Split from variables.tf - group: security_identity
-
 variable "azuread_credential_policies" {
   type    = any
   default = {}
@@ -56,52 +54,7 @@ variable "azuread_administrative_unit_members" {
   default = {}
 }
 
-variable "keyvaults" {
-  type    = any
-  default = {}
-}
-
-variable "keyvault_access_policies" {
-  type    = any
-  default = {}
-}
-
-variable "keyvault_certificate_issuers" {
-  type    = any
-  default = {}
-}
-
-variable "keyvault_keys" {
-  type    = any
-  default = {}
-}
-
-variable "keyvault_certificate_requests" {
-  type    = any
-  default = {}
-}
-
-variable "keyvault_certificates" {
-  type    = any
-  default = {}
-}
-
-variable "managed_identities" {
-  type    = any
-  default = {}
-}
-
-variable "role_mapping" {
-  type    = any
-  default = {}
-}
-
 variable "azuread_api_permissions" {
-  type    = any
-  default = {}
-}
-
-variable "keyvault_access_policies_azuread_apps" {
   type    = any
   default = {}
 }
@@ -114,101 +67,6 @@ variable "azuread_apps" {
 variable "azuread_users" {
   default = {}
   type    = map(any)
-}
-
-variable "custom_role_definitions" {
-  type    = any
-  default = {}
-}
-
-variable "disk_encryption_sets" {
-  type    = any
-  default = {}
-}
-
-variable "lighthouse_definitions" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_automation_rules" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_watchlists" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_watchlist_items" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_ar_fusions" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_ar_ml_behavior_analytics" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_ar_ms_security_incidents" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_ar_scheduled" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_dc_aad" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_dc_app_security" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_dc_aws" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_dc_azure_threat_protection" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_dc_ms_threat_protection" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_dc_office_365" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_dc_security_center" {
-  type    = any
-  default = {}
-}
-
-variable "sentinel_dc_threat_intelligence" {
-  type    = any
-  default = {}
 }
 
 variable "aadb2c_directory" {
@@ -270,10 +128,4 @@ variable "aadb2c_directory" {
     ])
     error_message = "One or more entries in aadb2c_directory contain unsupported attributes. Allowed attributes are: country_code, data_residency_location, display_name, domain_name, resource_group_name, sku_name, tags, resource_group_key, resource_group, timeouts."
   }
-}
-
-variable "pim" {
-  description = "Configuration object for PIM (Privileged Identity Management) resources."
-  type        = any
-  default     = {}
 }

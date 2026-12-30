@@ -1,5 +1,3 @@
-# Split from variables.tf - group: webapps
-
 variable "app_service_environments" {
   type    = any
   default = {}
@@ -165,15 +163,4 @@ variable "windows_web_apps" {
   DESCRIPTION
   type        = any
   default     = {}
-}
-
-variable "web_pubsubs" {
-  description = "Configuration settings for Azure Web PubSub services."
-  type        = any
-  default     = {}
-}
-
-variable "web_pubsub_hubs" {
-  type    = any
-  default = {}
 }
