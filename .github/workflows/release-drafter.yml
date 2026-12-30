@@ -43,7 +43,7 @@ jobs:
       # Update release draft first. Release Drafter is the sole authority for the
       # resolved version, tag, release name, and release-note body.
       - name: Update Release Draft
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@v8
         id: release_drafter
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
