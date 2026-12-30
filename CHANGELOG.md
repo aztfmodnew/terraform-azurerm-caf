@@ -2,6 +2,7 @@
 
 ## What's Changed
 
+- feat(app\_insights): complete azurerm 5.16 coverage; standard\_web\_test now native @rfernandezdo (#278)
 - chore(azurerm): bump provider constraint to ~> 5.16.0 @rfernandezdo (#276)
 - Improve Copilot workflow guidance @rfernandezdo (#269)
 - fix(examples): declare private\_endpoints in the api\_management variable type @rfernandezdo (#274)
@@ -19,6 +20,7 @@
 
 ## 📖 Documentation
 
+- docs: update changelog for 5.0.2 @[github-actions[bot]](https://github.com/apps/github-actions) (#275)
 - docs: update changelog for 5.0.2 @[github-actions[bot]](https://github.com/apps/github-actions) (#253)
 - docs: update changelog for 5.0.1 @[github-actions[bot]](https://github.com/apps/github-actions) (#212)
 
