@@ -1,36 +1,11 @@
-# [5.0.2](https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.0.1...5.0.2) (2026-12-06)
+# [5.1.1](https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.1.0...5.1.1) (2026-12-31)
 
 ## What's Changed
 
-- feat(app\_insights): complete azurerm 5.16 coverage; standard\_web\_test now native @rfernandezdo (#278)
-- chore(azurerm): bump provider constraint to ~> 5.16.0 @rfernandezdo (#276)
-- Improve Copilot workflow guidance @rfernandezdo (#269)
-- fix(examples): declare private\_endpoints in the api\_management variable type @rfernandezdo (#274)
-- fix(ai-gateway): review follow-ups (typed settings, API Center rbac\_id/tags, docs) @rfernandezdo (#273)
-- fix(app-insights): make legacy web test enabled optional @rfernandezdo (#271)
-- fix(ci): isolate mock-only AI gateway examples and require azurecaf 4.1.0 for API Center @rfernandezdo (#272)
-- Complete AI gateway composition and lifecycle-tested contracts @rfernandezdo (#270)
-- Add AI gateway usage data infrastructure @rfernandezdo (#266)
-- feat(apim): add AI backend routing and pools @rfernandezdo (#267)
-- Add AI gateway Foundry platform support @rfernandezdo (#265)
-- Add AI gateway private connectivity @rfernandezdo (#264)
-- Add AI gateway observability integration @rfernandezdo (#262)
-- Add AI gateway Event Hub platform support @rfernandezdo (#261)
-- Complete API Management AI gateway integration @rfernandezdo (#260)
+- feat(service\_plan,netapp): add service\_plan diagnostics/autoscale and NetApp SAP HANA/snapshot/backup submodules @rfernandezdo (#285)
+- feat(search\_service,netapp): complete azurerm 5.16 coverage with backward compatibility @rfernandezdo (#283)
 
-## 📖 Documentation
-
-- docs: update changelog for 5.0.2 @[github-actions[bot]](https://github.com/apps/github-actions) (#275)
-- docs: update changelog for 5.0.2 @[github-actions[bot]](https://github.com/apps/github-actions) (#253)
-- docs: update changelog for 5.0.1 @[github-actions[bot]](https://github.com/apps/github-actions) (#212)
-
-## 🧹 Maintenance
-
-- build(deps): update azure/azapi requirement from ~> 2.13.0 to ~> 2.14.0 @[dependabot[bot]](https://github.com/apps/dependabot) (#259)
-- chore(deps): bump actions/setup-python from 6 to 7 in /.github/workflows @[dependabot[bot]](https://github.com/apps/dependabot) (#202)
-- build(deps): bump reviewdog/action-tflint from 1.25.0 to 1.29.0 in /.github/workflows @[dependabot[bot]](https://github.com/apps/dependabot) (#257)
-
-**Full Changelog**: https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.0.1...5.0.2
+**Full Changelog**: https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.1.0...5.1.1
 
 # [5.0.1](https://github.com/aztfmodnew/terraform-azurerm-caf/compare/5.0.0...5.0.1) (2026-10-17)
 
