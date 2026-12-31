@@ -184,3 +184,125 @@ run "modern_netapp_volume_azurerm_5_16_attributes" {
     error_message = "Expected Advanced Ransomware Protection enabled on NetApp volume."
   }
 }
+
+run "netapp_snapshot_policy_and_backup_submodules" {
+  command = plan
+
+  module {
+    source = "../modules/netapp"
+  }
+
+  variables {
+    proximity_placement_groups = {
+      local = {
+        sap_hana_ppg = {
+          id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-sap-netapp-test/providers/Microsoft.Compute/proximityPlacementGroups/ppg-sap-hana"
+        }
+      }
+    }
+    settings = {
+      name = "sap-hana-avg"
+      pools = {
+        hana_pool = {
+          name          = "hana-premium"
+          service_level = "Premium"
+          size_in_tb    = 4
+        }
+      }
+      snapshot_policies = {
+        hana_snap = {
+          name    = "hana-daily-snap"
+          enabled = true
+          daily_schedule = {
+            snapshots_to_keep = 7
+            hour              = 2
+            minute            = 0
+          }
+        }
+      }
+      backup_vaults = {
+        hana_bkv = {
+          name = "hana-backup-vault"
+        }
+      }
+      backup_policies = {
+        hana_bkp = {
+          name                    = "hana-backup-policy"
+          daily_backups_to_keep   = 7
+          weekly_backups_to_keep  = 4
+          monthly_backups_to_keep = 12
+          enabled                 = true
+        }
+      }
+      volume_groups_sap_hana = {
+        hana_vg = {
+          name                   = "sap-hana-vg"
+          application_identifier = "SH1"
+          group_description      = "SAP HANA Application Volume Group for SH1"
+          volumes = {
+            data = {
+              name                          = "sh1-data"
+              volume_path                   = "sh1-data"
+              volume_spec_name              = "data"
+              service_level                 = "Premium"
+              storage_quota_in_gb           = 1024
+              throughput_in_mibps           = 256
+              protocols                     = ["NFSv4.1"]
+              security_style                = "unix"
+              pool_key                      = "hana_pool"
+              vnet_key                      = "spoke_sap"
+              subnet_key                    = "sap_netapp"
+              proximity_placement_group_key = "sap_hana_ppg"
+              export_policy_rules = {
+                rule1 = {
+                  rule_index      = 1
+                  allowed_clients = "10.30.1.0/24"
+                  nfsv41_enabled  = true
+                }
+              }
+              data_protection_snapshot_policy = {
+                snapshot_policy_key = "hana_snap"
+              }
+            }
+            log = {
+              name                          = "sh1-log"
+              volume_path                   = "sh1-log"
+              volume_spec_name              = "log"
+              service_level                 = "Premium"
+              storage_quota_in_gb           = 512
+              throughput_in_mibps           = 256
+              protocols                     = ["NFSv4.1"]
+              security_style                = "unix"
+              pool_key                      = "hana_pool"
+              vnet_key                      = "spoke_sap"
+              subnet_key                    = "sap_netapp"
+              proximity_placement_group_key = "sap_hana_ppg"
+              export_policy_rules = {
+                rule1 = {
+                  rule_index      = 1
+                  allowed_clients = "10.30.1.0/24"
+                  nfsv41_enabled  = true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  assert {
+    condition     = contains(keys(module.snapshot_policies), "hana_snap")
+    error_message = "Expected hana_snap snapshot policy module."
+  }
+
+  assert {
+    condition     = contains(keys(module.backup_vaults), "hana_bkv") && contains(keys(module.backup_policies), "hana_bkp")
+    error_message = "Expected NetApp backup vault and backup policy modules."
+  }
+
+  assert {
+    condition     = contains(keys(module.volume_groups_sap_hana), "hana_vg")
+    error_message = "Expected SAP HANA Application Volume Group module."
+  }
+}

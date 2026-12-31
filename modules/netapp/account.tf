@@ -52,24 +52,24 @@ resource "azurerm_netapp_account" "account" {
     for_each = try(var.settings.active_directory, null) == null ? [] : [var.settings.active_directory]
 
     content {
-      dns_servers                                  = active_directory.value.dns_servers
-      domain                                       = active_directory.value.domain
-      smb_server_name                              = active_directory.value.smb_server_name
-      username                                     = active_directory.value.username
-      password                                     = active_directory.value.password
-      organizational_unit                          = try(active_directory.value.organizational_unit, null)
-      administrator_users                          = try(active_directory.value.administrator_users, null)
-      aes_encryption_enabled                       = try(active_directory.value.aes_encryption_enabled, null)
-      backup_users                                 = try(active_directory.value.backup_users, null)
+      dns_servers                                     = active_directory.value.dns_servers
+      domain                                          = active_directory.value.domain
+      smb_server_name                                 = active_directory.value.smb_server_name
+      username                                        = active_directory.value.username
+      password                                        = active_directory.value.password
+      organizational_unit                             = try(active_directory.value.organizational_unit, null)
+      administrator_users                             = try(active_directory.value.administrator_users, null)
+      aes_encryption_enabled                          = try(active_directory.value.aes_encryption_enabled, null)
+      backup_users                                    = try(active_directory.value.backup_users, null)
       domain_controller_connection_encryption_enabled = try(active_directory.value.domain_controller_connection_encryption_enabled, null)
-      kerberos_ad_name                             = try(active_directory.value.kerberos_ad_name, null)
-      kerberos_kdc_ip                              = try(active_directory.value.kerberos_kdc_ip, null)
-      ldap_over_tls_enabled                        = try(active_directory.value.ldap_over_tls_enabled, null)
-      ldap_signing_enabled                         = try(active_directory.value.ldap_signing_enabled, null)
-      local_nfs_users_with_ldap_allowed            = try(active_directory.value.local_nfs_users_with_ldap_allowed, null)
-      security_users                               = try(active_directory.value.security_users, active_directory.value.security_operators, null)
-      server_root_ca_certificate                   = try(active_directory.value.server_root_ca_certificate, null)
-      site_name                                    = try(active_directory.value.site_name, null)
+      kerberos_ad_name                                = try(active_directory.value.kerberos_ad_name, null)
+      kerberos_kdc_ip                                 = try(active_directory.value.kerberos_kdc_ip, null)
+      ldap_over_tls_enabled                           = try(active_directory.value.ldap_over_tls_enabled, null)
+      ldap_signing_enabled                            = try(active_directory.value.ldap_signing_enabled, null)
+      local_nfs_users_with_ldap_allowed               = try(active_directory.value.local_nfs_users_with_ldap_allowed, null)
+      security_users                                  = try(active_directory.value.security_users, active_directory.value.security_operators, null)
+      server_root_ca_certificate                      = try(active_directory.value.server_root_ca_certificate, null)
+      site_name                                       = try(active_directory.value.site_name, null)
     }
   }
 
