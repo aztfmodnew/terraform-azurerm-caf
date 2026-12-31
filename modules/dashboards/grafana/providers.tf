@@ -1,13 +1,13 @@
 terraform {
-  required_version = ">= 1.6.0"
+  required_version = ">= 1.8.0"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">= 3.0"
+      version = ">= 5.0.0"
     }
     azurecaf = {
       source  = "aztfmodnew/azurecaf"
-      version = ">= 3.1.0"
+      version = ">= 4.1.0"
     }
   }
 }
