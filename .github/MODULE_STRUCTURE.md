@@ -164,6 +164,12 @@ If a module is not appearing in the documentation, verify:
 2. Does it have at least one `.tf` file?
 3. Are the relative paths correct?
 
+### Legacy Depth-1 Modules (Backward Compatibility Exception)
+
+For historical backward compatibility, 19 pre-existing modules remain at depth 1 under `modules/` (`app_insights`, `automation`, `automation_log_analytics_links`, `backup_vault`, `diagnostics`, `load_test`, `log_analytics`, `netapp`, `powerbi_embedded`, `random_string`, `recovery_vault`, `redis_cache`, `resource_group`, `resource_group_reused`, `search_service`, `storage_account`, `storage_account_static_website`, `subscription_billing_role_assignment`, `subscriptions`).
+- **Do not move these legacy modules** without a coordinated deprecation/migration plan, as external landing zones and root aggregators reference them by relative path.
+- **All new modules** MUST be created at depth 2 (`modules/<category>/<module_name>/`) with standard `required_version = ">= 1.8.0"`, `azurerm >= 5.0.0`, and `azurecaf >= 4.1.0`.
+
 ## Reference Examples
 
 Good examples of correctly structured modules:
