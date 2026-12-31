@@ -12,15 +12,16 @@ resource "azurecaf_name" "fwpol" {
 # Add var.settings in the trigger
 
 resource "azurerm_firewall_policy" "fwpol" {
-  name                = azurecaf_name.fwpol.result
-  resource_group_name = local.resource_group_name
-  location            = local.location
-
-  sku                      = try(var.settings.sku, null)
-  private_ip_ranges        = try(var.settings.private_ip_ranges, null)
-  base_policy_id           = var.base_policy_id
-  threat_intelligence_mode = try(var.settings.threat_intelligence_mode, "Alert")
-  tags                     = local.tags
+  name                              = azurecaf_name.fwpol.result
+  resource_group_name               = local.resource_group_name
+  location                          = local.location
+  sku                               = try(var.settings.sku, null)
+  private_ip_ranges                 = try(var.settings.private_ip_ranges, null)
+  auto_learn_private_ranges_enabled = try(var.settings.auto_learn_private_ranges_enabled, null)
+  sql_redirect_allowed              = try(var.settings.sql_redirect_allowed, null)
+  base_policy_id                    = var.base_policy_id
+  threat_intelligence_mode          = try(var.settings.threat_intelligence_mode, "Alert")
+  tags                              = local.tags
 
   dynamic "dns" {
     for_each = try(var.settings.dns, null) == null ? [] : [1]
@@ -28,6 +29,56 @@ resource "azurerm_firewall_policy" "fwpol" {
     content {
       servers       = try(var.settings.dns.servers, null)
       proxy_enabled = try(var.settings.dns.proxy_enabled, false)
+    }
+  }
+
+  dynamic "explicit_proxy" {
+    for_each = try(var.settings.explicit_proxy, null) == null ? [] : [var.settings.explicit_proxy]
+
+    content {
+      enabled         = try(explicit_proxy.value.enabled, null)
+      http_port       = try(explicit_proxy.value.http_port, null)
+      https_port      = try(explicit_proxy.value.https_port, null)
+      enable_pac_file = try(explicit_proxy.value.enable_pac_file, null)
+      pac_file_port   = try(explicit_proxy.value.pac_file_port, null)
+      pac_file        = try(explicit_proxy.value.pac_file, null)
+    }
+  }
+
+  dynamic "identity" {
+    for_each = try(var.settings.identity, null) == null ? [] : [var.settings.identity]
+
+    content {
+      type         = identity.value.type
+      identity_ids = try(identity.value.identity_ids, null)
+    }
+  }
+
+  dynamic "insights" {
+    for_each = try(var.settings.insights, null) == null ? [] : [var.settings.insights]
+
+    content {
+      enabled                            = insights.value.enabled
+      default_log_analytics_workspace_id = insights.value.default_log_analytics_workspace_id
+      retention_in_days                  = try(insights.value.retention_in_days, null)
+
+      dynamic "log_analytics_workspace" {
+        for_each = try(insights.value.log_analytics_workspace, [])
+
+        content {
+          id                = log_analytics_workspace.value.id
+          firewall_location = log_analytics_workspace.value.firewall_location
+        }
+      }
+    }
+  }
+
+  dynamic "tls_certificate" {
+    for_each = try(var.settings.tls_certificate, null) == null ? [] : [var.settings.tls_certificate]
+
+    content {
+      key_vault_secret_id = tls_certificate.value.key_vault_secret_id
+      name                = tls_certificate.value.name
     }
   }
 

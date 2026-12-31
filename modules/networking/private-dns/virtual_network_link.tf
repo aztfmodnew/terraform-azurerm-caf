@@ -18,5 +18,6 @@ resource "azurerm_private_dns_zone_virtual_network_link" "vnet_links" {
   private_dns_zone_id  = azurerm_private_dns_zone.private_dns.id
   virtual_network_id   = can(each.value.virtual_network_id) ? each.value.virtual_network_id : var.vnets[try(each.value.lz_key, var.client_config.landingzone_key)][each.value.vnet_key].id
   registration_enabled = try(each.value.registration_enabled, false)
+  resolution_policy    = try(each.value.resolution_policy, null)
   tags                 = merge(local.tags, try(each.value.tags, null))
 }

@@ -8,6 +8,7 @@ module "private_dns" {
   client_config   = local.client_config
   name            = each.value.name
   records         = try(each.value.records, {})
+  soa_record      = try(each.value.soa_record, null)
   vnet_links      = try(each.value.vnet_links, {})
   tags            = try(each.value.tags, null)
   vnets           = local.combined_objects_networking

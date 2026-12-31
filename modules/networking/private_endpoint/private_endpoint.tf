@@ -17,6 +17,8 @@ resource "azurerm_private_endpoint" "pep" {
   resource_group_name           = local.resource_group_name
   subnet_id                     = var.subnet_id
   custom_network_interface_name = try(var.settings.custom_network_interface_name, null)
+  ip_version_type               = try(var.settings.ip_version_type, null)
+  edge_zone                     = try(var.settings.edge_zone, null)
   tags                          = local.tags
 
   private_service_connection {

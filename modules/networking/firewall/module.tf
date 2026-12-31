@@ -12,6 +12,7 @@ resource "azurecaf_name" "fw" {
 
 resource "azurerm_firewall" "fw" {
 
+  dns_proxy_enabled   = try(var.settings.dns_proxy_enabled, null)
   dns_servers         = try(var.settings.dns_servers, null)
   firewall_policy_id  = var.firewall_policy_id
   location            = var.location

@@ -52,13 +52,37 @@ variable "idle_timeout_in_minutes" {
   default     = null
 
   validation {
-    condition     = (try(var.idle_timeout_in_minutes, false) == true ? (var.idle_timeout_in_minutes.value >= 4 || var.idle_timeout_in_minutes.value <= 30) : true)
-    error_message = "Provide an allowed value as defined in https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/public_ip#idle_timeout_in_minutes."
+    condition     = var.idle_timeout_in_minutes == null ? true : (var.idle_timeout_in_minutes >= 4 && var.idle_timeout_in_minutes <= 30)
+    error_message = "Provide an allowed value (4-30) as defined in https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/public_ip#idle_timeout_in_minutes."
   }
 }
 
 variable "domain_name_label" {
   description = "(Optional) Label for the Domain Name. Will be used to make up the FQDN. If a domain name label is specified, an A DNS record is created for the public IP in the Microsoft Azure DNS system."
+  default     = null
+  type        = string
+}
+
+variable "domain_name_label_scope" {
+  description = "(Optional) Scope for the domain name label (NoReuse, ResourceGroupReuse, SubscriptionReuse, TenantReuse)."
+  default     = null
+  type        = string
+}
+
+variable "ddos_protection_mode" {
+  description = "(Optional) The DDoS protection mode of the public IP (Disabled, Enabled, VirtualNetworkInherited)."
+  default     = null
+  type        = string
+}
+
+variable "ddos_protection_plan_id" {
+  description = "(Optional) The ID of the DDoS protection plan associated with the public IP."
+  default     = null
+  type        = string
+}
+
+variable "edge_zone" {
+  description = "(Optional) Specifies the Edge Zone within the Azure Region where this Public IP should exist."
   default     = null
   type        = string
 }
@@ -110,7 +134,7 @@ variable "ip_tags" {
 
 variable "public_ip_prefix_id" {
   description = "(Optional) If specified then public IP address allocated will be provided from the public IP prefix resource."
-  default     = ""
+  default     = null
   type        = string
 }
 

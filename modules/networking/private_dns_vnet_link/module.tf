@@ -32,5 +32,6 @@ resource "azurerm_private_dns_zone_virtual_network_link" "vnet_links" {
   ), null)
   virtual_network_id   = var.virtual_network_id
   registration_enabled = try(each.value.registration_enabled, false)
+  resolution_policy    = try(each.value.resolution_policy, null)
   tags                 = merge(local.tags, try(each.value.tags, null))
 }
