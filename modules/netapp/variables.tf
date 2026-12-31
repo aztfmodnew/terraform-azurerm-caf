@@ -17,3 +17,7 @@ variable "managed_identities" {
   description = "Combined managed_identities objects for resolving UserAssigned identity keys"
   default     = {}
 }
+variable "proximity_placement_groups" {
+  description = "Combined proximity_placement_groups objects for SAP HANA volume groups"
+  default     = {}
+}

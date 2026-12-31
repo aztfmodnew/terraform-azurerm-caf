@@ -13,6 +13,7 @@ module "service_plans" {
   remote_objects = {
     app_service_environments    = local.combined_objects_app_service_environments
     app_service_environments_v3 = local.combined_objects_app_service_environments_v3
+    diagnostics                 = local.combined_diagnostics
   }
 }
 

@@ -19,8 +19,9 @@ resource "azurerm_service_plan" "sp" {
     coalesce(try(var.settings.per_site_scaling_enabled, null), try(var.settings.sku.per_site_scaling, null)),
     null
   )
-  zone_balancing_enabled = try(var.settings.zone_balancing_enabled, null)
-  tags                   = local.tags
+  premium_plan_auto_scale_enabled = try(var.settings.premium_plan_auto_scale_enabled, null)
+  zone_balancing_enabled          = try(var.settings.zone_balancing_enabled, null)
+  tags                            = local.tags
 
   dynamic "timeouts" {
     for_each = try(var.settings.timeouts, null) == null ? [] : [var.settings.timeouts]

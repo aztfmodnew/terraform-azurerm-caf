@@ -25,7 +25,9 @@ Supported attributes:
 - maximum_elastic_worker_count - (Optional) Maximum workers for Elastic SKU or Premium SKU when premium auto-scale is enabled by platform/provider constraints.
 - worker_count - (Optional) Number of workers (instances) allocated to the plan.
 - per_site_scaling_enabled - (Optional) Enables per-site scaling behavior.
+- premium_plan_auto_scale_enabled - (Optional) Enables automatic scaling on supported Premium Service Plans.
 - zone_balancing_enabled - (Optional) Enables zone balancing for supported SKUs/regions; when enabled with worker_count, use a value aligned to regional availability zone constraints.
+- diagnostic_profiles - (Optional) Diagnostic settings profiles sent to Azure Monitor via modules/diagnostics.
 - tags - (Optional) Additional tags merged into module tags.
 - timeouts - (Optional) Terraform operation timeouts object. Supported keys: create, read, update, delete.
 
@@ -34,8 +36,6 @@ Legacy compatibility:
 - sku.size - (Optional) Legacy SKU alias for sku_name.
 - sku.capacity - (Optional) Legacy worker count alias for worker_count.
 - sku.per_site_scaling - (Optional) Legacy alias for per_site_scaling_enabled.
-
-Provider note (azurerm_service_plan): premium_plan_auto_scale_enabled is a provider argument but is not currently exposed by this module version.
 DESCRIPTION
   type        = any
 }
