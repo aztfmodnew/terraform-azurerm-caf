@@ -202,6 +202,7 @@ locals {
     recovery_vaults            = local.combined_objects_recovery_vaults
     resource_groups            = local.combined_objects_resource_groups
     route_tables               = local.combined_objects_route_tables
+    search_services            = local.combined_objects_search_services
     service_plans              = local.combined_objects_service_plans
     servicebus_namespaces      = local.combined_objects_servicebus_namespaces
     servicebus_queues          = local.combined_objects_servicebus_queues
