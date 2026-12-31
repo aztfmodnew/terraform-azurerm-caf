@@ -67,6 +67,13 @@ mock_resource "azuread_group" {
 mock_resource "azurerm_kubernetes_cluster" {
   defaults = {
     oidc_issuer_url = "https://mock-oidc-issuer.example.com/"
+    kubelet_identity = [
+      {
+        client_id                 = "00000000-0000-0000-0000-000000000000"
+        object_id                 = "00000000-0000-0000-0000-000000000000"
+        user_assigned_identity_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/mock-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/mock-kubelet"
+      }
+    ]
   }
 }
 
