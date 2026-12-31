@@ -48,3 +48,11 @@ variable "virtual_subnets" {
   default     = {}
   nullable    = false
 }
+variable "diagnostics" {
+  description = "Diagnostics configuration object (log_analytics, storage_accounts, event_hub_namespaces)"
+  default     = {}
+}
+variable "managed_identities" {
+  description = "Combined managed_identities objects for resolving UserAssigned identity keys"
+  default     = {}
+}

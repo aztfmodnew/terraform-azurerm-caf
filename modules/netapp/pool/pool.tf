@@ -10,17 +10,32 @@ resource "azurecaf_name" "pool" {
 
 resource "azurerm_netapp_pool" "pool" {
   # The capacity pool name must be unique for each NetApp account
-  name                = azurecaf_name.pool.result
-  account_name        = var.account_name
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  service_level       = try(var.settings.service_level, "Standard")
-  size_in_tb          = try(var.settings.size_in_tb, 4)
-  tags                = merge(var.base_tags, try(var.settings.tags, {}))
+  name                    = azurecaf_name.pool.result
+  account_name            = var.account_name
+  resource_group_name     = var.resource_group_name
+  location                = var.location
+  service_level           = try(var.settings.service_level, "Standard")
+  size_in_tb              = try(var.settings.size_in_tb, 4)
+  qos_type                = try(var.settings.qos_type, null)
+  custom_throughput_mibps = try(var.settings.custom_throughput_mibps, null)
+  encryption_type         = try(var.settings.encryption_type, null)
+  cool_access_enabled     = try(var.settings.cool_access_enabled, null)
+  tags                    = merge(var.base_tags, try(var.settings.tags, {}))
+
+  dynamic "timeouts" {
+    for_each = try(var.settings.timeouts, null) == null ? [] : [var.settings.timeouts]
+
+    content {
+      create = try(timeouts.value.create, null)
+      read   = try(timeouts.value.read, null)
+      update = try(timeouts.value.update, null)
+      delete = try(timeouts.value.delete, null)
+    }
+  }
+
   lifecycle {
     ignore_changes = [resource_group_name, location, name]
   }
-
 }
 
 module "volumes" {

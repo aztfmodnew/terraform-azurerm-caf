@@ -13,3 +13,7 @@ variable "base_tags" {
   default = {}
 }
 variable "vnets" {}
+variable "managed_identities" {
+  description = "Combined managed_identities objects for resolving UserAssigned identity keys"
+  default     = {}
+}

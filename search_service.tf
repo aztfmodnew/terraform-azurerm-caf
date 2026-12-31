@@ -14,6 +14,8 @@ module "search_service" {
   private_dns         = local.combined_objects_private_dns
   vnets               = local.combined_objects_networking
   virtual_subnets     = local.combined_objects_virtual_subnets
+  diagnostics         = local.combined_diagnostics
+  managed_identities  = local.combined_objects_managed_identities
 }
 
 output "search_service" {
