@@ -67,7 +67,7 @@ resource "azurerm_netapp_account" "account" {
       ldap_over_tls_enabled                        = try(active_directory.value.ldap_over_tls_enabled, null)
       ldap_signing_enabled                         = try(active_directory.value.ldap_signing_enabled, null)
       local_nfs_users_with_ldap_allowed            = try(active_directory.value.local_nfs_users_with_ldap_allowed, null)
-      security_operators                           = try(active_directory.value.security_operators, null)
+      security_users                               = try(active_directory.value.security_users, active_directory.value.security_operators, null)
       server_root_ca_certificate                   = try(active_directory.value.server_root_ca_certificate, null)
       site_name                                    = try(active_directory.value.site_name, null)
     }
