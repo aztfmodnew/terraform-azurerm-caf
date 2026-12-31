@@ -33,3 +33,8 @@ variable "base_tags" {
 variable "tags" {
   default = {}
 }
+
+variable "soa_record" {
+  description = "(Optional) SOA record configuration for the Private DNS zone."
+  default     = null
+}

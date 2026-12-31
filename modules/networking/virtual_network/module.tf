@@ -11,11 +11,14 @@ resource "azurecaf_name" "caf_name_vnet" {
 }
 
 resource "azurerm_virtual_network" "vnet" {
-  name                = azurecaf_name.caf_name_vnet.result
-  location            = local.location
-  resource_group_name = local.resource_group_name
-  address_space       = var.settings.vnet.address_space
-  tags                = local.tags
+  name                           = azurecaf_name.caf_name_vnet.result
+  location                       = local.location
+  resource_group_name            = local.resource_group_name
+  address_space                  = try(var.settings.vnet.address_space, null)
+  tags                           = local.tags
+  private_endpoint_vnet_policies = try(var.settings.vnet.private_endpoint_vnet_policies, null)
+  flow_timeout_in_minutes        = try(var.settings.vnet.flow_timeout_in_minutes, null)
+  edge_zone                      = try(var.settings.vnet.edge_zone, null)
 
   dns_servers = flatten(
     concat(
@@ -32,6 +35,23 @@ resource "azurerm_virtual_network" "vnet" {
     content {
       id     = var.ddos_id != "" ? var.ddos_id : var.global_settings["ddos_protection_plan_id"]
       enable = true
+    }
+  }
+
+  dynamic "encryption" {
+    for_each = try(var.settings.vnet.encryption, null) == null ? [] : [var.settings.vnet.encryption]
+
+    content {
+      enforcement = encryption.value.enforcement
+    }
+  }
+
+  dynamic "ip_address_pool" {
+    for_each = try(var.settings.vnet.ip_address_pool, [])
+
+    content {
+      id                     = ip_address_pool.value.id
+      number_of_ip_addresses = tostring(ip_address_pool.value.number_of_ip_addresses)
     }
   }
 
