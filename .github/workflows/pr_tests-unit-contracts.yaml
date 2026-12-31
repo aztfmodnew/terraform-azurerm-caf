@@ -1,0 +1,82 @@
+#
+# Copyright (c) Microsoft Corporation
+# Licensed under the MIT License.
+#
+
+name: PR Unit Contract Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_directories:
+        description: "Comma-separated list of unit test directories relative to examples/ (e.g. tests/unit/search_service,tests/unit/netapp)"
+        required: false
+        default: "tests/unit/search_service,tests/unit/netapp,tests/unit/webapps/service_plan"
+        type: string
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - ".github/workflows/pr_tests-unit-contracts.yaml"
+      - "examples/tests/unit/**/*.tftest.hcl"
+
+permissions:
+  contents: read
+
+env:
+  TF_VERSION: 1.17.3
+  TF_PLUGIN_CACHE_DIR: /home/runner/.terraform.d/plugin-cache
+
+jobs:
+  unit-contracts:
+    name: Run Terraform Unit Contract Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Determine unit test directories
+        id: dirs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            DIRS=$(echo "${{ inputs.test_directories }}" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$')
+          else
+            CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- 'examples/tests/unit/**/*.tftest.hcl' || true)
+            if [[ -n "$CHANGED" ]]; then
+              DIRS=$(echo "$CHANGED" | xargs -r -n1 dirname | sed 's|^examples/||' | sort -u)
+            else
+              # Workflow file itself changed: run core reference unit suites as smoke check
+              DIRS=$'tests/unit/search_service\ntests/unit/netapp\ntests/unit/webapps/service_plan'
+            fi
+          fi
+          echo "Resolved unit test directories:"
+          echo "$DIRS"
+          {
+            echo "dirs<<EOF"
+            echo "$DIRS"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run offline terraform test (mock_provider)
+        working-directory: examples
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          while IFS= read -r dir; do
+            [[ -z "$dir" ]] && continue
+            echo "::group::Unit contract test: $dir"
+            terraform init -backend=false -input=false -test-directory="$dir" >/dev/null
+            terraform test -no-color -test-directory="$dir"
+            echo "::endgroup::"
+          done <<< "${{ steps.dirs.outputs.dirs }}"
