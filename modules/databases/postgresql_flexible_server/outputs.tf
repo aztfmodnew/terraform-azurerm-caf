@@ -79,3 +79,8 @@ output "resource_group_name" {
   description = "Name of the Resource Group where the resource exists."
   value       = local.resource_group_name
 }
+
+output "identity" {
+  description = "Identity block of the PostgreSQL Flexible Server."
+  value       = azurerm_postgresql_flexible_server.postgresql.identity
+}
