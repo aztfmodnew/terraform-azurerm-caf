@@ -27,6 +27,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "nodepools" {
   host_encryption_enabled       = try(each.value.host_encryption_enabled, false)
   node_public_ip_enabled        = try(each.value.node_public_ip_enabled, false)
   eviction_policy               = try(each.value.eviction_policy, null)
+  gpu_driver                    = try(each.value.gpu_driver, null)
   host_group_id                 = try(each.value.host_group_id, null)
 
   dynamic "kubelet_config" {

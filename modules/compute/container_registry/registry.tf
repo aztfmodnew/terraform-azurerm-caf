@@ -9,14 +9,33 @@ resource "azurecaf_name" "acr" {
 }
 
 resource "azurerm_container_registry" "acr" {
-  name                = azurecaf_name.acr.result
-  resource_group_name = local.resource_group_name
-  location            = local.location
-  sku                 = var.sku
-  admin_enabled       = var.admin_enabled
-  tags                = local.tags
+  name                                         = azurecaf_name.acr.result
+  resource_group_name                          = local.resource_group_name
+  location                                     = local.location
+  sku                                          = var.sku
+  admin_enabled                                = var.admin_enabled
+  tags                                         = local.tags
+  public_network_access_enabled                = var.public_network_access_enabled
+  zone_redundancy_enabled                      = try(var.settings.zone_redundancy_enabled, null)
+  export_policy_enabled                        = try(var.settings.export_policy_enabled, null)
+  quarantine_policy_enabled                    = try(var.settings.quarantine_policy_enabled, null)
+  anonymous_pull_enabled                       = try(var.settings.anonymous_pull_enabled, null)
+  data_endpoint_enabled                        = try(var.settings.data_endpoint_enabled, null)
+  network_rule_bypass_option                   = try(var.settings.network_rule_bypass_option, null)
+  network_rule_bypass_for_tasks_enabled        = try(var.settings.network_rule_bypass_for_tasks_enabled, null)
+  azuread_authentication_as_arm_policy_enabled = try(var.settings.azuread_authentication_as_arm_policy_enabled, null)
+  role_assignment_mode                         = try(var.settings.role_assignment_mode, null)
+  retention_policy_in_days                     = try(var.settings.retention_policy_in_days, null)
+  encryption                                   = try(var.settings.encryption, null)
 
-  public_network_access_enabled = var.public_network_access_enabled
+  dynamic "identity" {
+    for_each = try(var.settings.identity, null) == null ? [] : [var.settings.identity]
+
+    content {
+      type         = identity.value.type
+      identity_ids = try(identity.value.identity_ids, null)
+    }
+  }
 
   dynamic "network_rule_set" {
     for_each = try(var.network_rule_set, {})
