@@ -9,25 +9,31 @@ resource "azurecaf_name" "postgresql_flexible_server" {
 }
 
 resource "azurerm_postgresql_flexible_server" "postgresql" {
-  name                = azurecaf_name.postgresql_flexible_server.result
-  resource_group_name = local.resource_group_name
-  location            = local.location
-  version             = try(var.settings.version, null)
-  sku_name            = try(var.settings.sku_name, null)
-  zone                = try(var.settings.zone, null)
-  storage_mb          = try(var.settings.storage_mb, null)
-
-  delegated_subnet_id = try(var.remote_objects.subnet_id, null)
-  private_dns_zone_id = try(var.remote_objects.private_dns_zone_id, null)
-
-  public_network_access_enabled = try(var.settings.public_network_access_enabled, var.remote_objects.subnet_id == null ? true : false)
-
+  name                              = azurecaf_name.postgresql_flexible_server.result
+  resource_group_name               = local.resource_group_name
+  location                          = local.location
+  version                           = try(var.settings.version, null)
+  sku_name                          = try(var.settings.sku_name, null)
+  zone                              = try(var.settings.zone, null)
+  storage_mb                        = try(var.settings.storage_mb, null)
+  storage_tier                      = try(var.settings.storage_tier, null)
+  storage_type                      = try(var.settings.storage_type, null)
+  storage_iops                      = try(var.settings.storage_iops, null)
+  storage_throughput                = try(var.settings.storage_throughput, null)
+  auto_grow_enabled                 = try(var.settings.auto_grow_enabled, null)
+  geo_redundant_backup_enabled      = try(var.settings.geo_redundant_backup_enabled, null)
+  replication_role                  = try(var.settings.replication_role, null)
+  delegated_subnet_id               = try(var.remote_objects.subnet_id, null)
+  private_dns_zone_id               = try(var.remote_objects.private_dns_zone_id, null)
+  public_network_access_enabled     = try(var.settings.public_network_access_enabled, try(var.remote_objects.subnet_id, null) == null ? true : false)
   create_mode                       = try(var.settings.create_mode, "Default")
   point_in_time_restore_time_in_utc = try(var.settings.create_mode, "PointInTimeRestore") == "PointInTimeRestore" ? try(var.settings.point_in_time_restore_time_in_utc, null) : null
   source_server_id                  = try(var.settings.create_mode, "PointInTimeRestore") == "PointInTimeRestore" ? try(var.settings.source_server_id, null) : null
 
-  administrator_login    = try(var.settings.create_mode, "Default") == "Default" && try(var.settings.authentication.password_auth_enabled, true) ? try(var.settings.administrator_username, "pgadmin") : null
-  administrator_password = try(var.settings.create_mode, "Default") == "Default" && try(var.settings.authentication.password_auth_enabled, true) ? try(var.settings.administrator_password, azurerm_key_vault_secret.postgresql_administrator_password[0].value) : null
+  administrator_login               = try(var.settings.create_mode, "Default") == "Default" && try(var.settings.authentication.password_auth_enabled, true) ? try(var.settings.administrator_username, "pgadmin") : null
+  administrator_password            = try(var.settings.create_mode, "Default") == "Default" && try(var.settings.authentication.password_auth_enabled, true) && try(var.settings.administrator_password_wo, null) == null ? try(var.settings.administrator_password, azurerm_key_vault_secret.postgresql_administrator_password[0].value) : null
+  administrator_password_wo         = try(var.settings.create_mode, "Default") == "Default" && try(var.settings.authentication.password_auth_enabled, true) ? try(var.settings.administrator_password_wo, null) : null
+  administrator_password_wo_version = try(var.settings.create_mode, "Default") == "Default" && try(var.settings.authentication.password_auth_enabled, true) ? try(var.settings.administrator_password_wo_version, null) : null
 
   dynamic "authentication" {
     for_each = try(var.settings.authentication, null) == null ? [] : [var.settings.authentication]
@@ -39,6 +45,35 @@ resource "azurerm_postgresql_flexible_server" "postgresql" {
   }
 
   backup_retention_days = try(var.settings.backup_retention_days, null)
+
+  dynamic "identity" {
+    for_each = try(var.settings.identity, null) == null ? [] : [var.settings.identity]
+
+    content {
+      type         = identity.value.type
+      identity_ids = length(local.managed_identities) > 0 ? local.managed_identities : null
+    }
+  }
+
+  dynamic "customer_managed_key" {
+    for_each = try(var.settings.customer_managed_key, null) == null ? [] : [var.settings.customer_managed_key]
+
+    content {
+      key_vault_key_id                     = customer_managed_key.value.key_vault_key_id
+      primary_user_assigned_identity_id    = try(customer_managed_key.value.primary_user_assigned_identity_id, null)
+      geo_backup_key_vault_key_id          = try(customer_managed_key.value.geo_backup_key_vault_key_id, null)
+      geo_backup_user_assigned_identity_id = try(customer_managed_key.value.geo_backup_user_assigned_identity_id, null)
+    }
+  }
+
+  dynamic "cluster" {
+    for_each = try(var.settings.cluster, null) == null ? [] : [var.settings.cluster]
+
+    content {
+      size                  = cluster.value.size
+      default_database_name = try(cluster.value.default_database_name, null)
+    }
+  }
 
   dynamic "maintenance_window" {
     for_each = try(var.settings.maintenance_window, null) == null ? [] : [var.settings.maintenance_window]
@@ -54,8 +89,19 @@ resource "azurerm_postgresql_flexible_server" "postgresql" {
     for_each = try(var.settings.high_availability, null) == null ? [] : [var.settings.high_availability]
 
     content {
-      mode                      = "ZoneRedundant"
-      standby_availability_zone = var.settings.zone == null ? null : var.settings.high_availability.standby_availability_zone
+      mode                      = try(high_availability.value.mode, "ZoneRedundant")
+      standby_availability_zone = try(var.settings.zone, null) == null ? null : try(var.settings.high_availability.standby_availability_zone, null)
+    }
+  }
+
+  dynamic "timeouts" {
+    for_each = try(var.settings.timeouts, null) == null ? [] : [var.settings.timeouts]
+
+    content {
+      create = try(timeouts.value.create, null)
+      read   = try(timeouts.value.read, null)
+      update = try(timeouts.value.update, null)
+      delete = try(timeouts.value.delete, null)
     }
   }
 
@@ -87,7 +133,7 @@ resource "azurerm_key_vault_secret" "postgresql_administrator_username" {
 
 # Generate random postgresql_flexible_administrator_password if attribute administrator_password not provided.
 resource "random_password" "postgresql_administrator_password" {
-  count = lookup(var.settings, "administrator_password", null) == null ? 1 : 0
+  count = lookup(var.settings, "administrator_password", null) == null && lookup(var.settings, "administrator_password_wo", null) == null ? 1 : 0
 
   length           = try(var.settings.administrator_password_length, 128)
   upper            = true
