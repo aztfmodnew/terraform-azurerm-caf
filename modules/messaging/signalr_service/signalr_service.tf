@@ -19,11 +19,21 @@ resource "azurerm_signalr_service" "signalr_service" {
   connectivity_logs_enabled = try(var.settings.connectivity_logs_enabled, null)
   messaging_logs_enabled    = try(var.settings.messaging_logs_enabled, null)
   service_mode              = try(var.settings.service_mode, null)
-  live_trace_enabled        = try(var.settings.live_trace_enabled, null)
 
   sku {
     name     = var.settings.sku.name
     capacity = var.settings.sku.capacity
+  }
+
+  dynamic "live_trace" {
+    for_each = try(var.settings.live_trace, null) != null ? [var.settings.live_trace] : (try(var.settings.live_trace_enabled, null) != null ? [{ enabled = tobool(var.settings.live_trace_enabled) }] : [])
+
+    content {
+      enabled                   = try(live_trace.value.enabled, null)
+      connectivity_logs_enabled = try(live_trace.value.connectivity_logs_enabled, null)
+      http_request_logs_enabled = try(live_trace.value.http_request_logs_enabled, null)
+      messaging_logs_enabled    = try(live_trace.value.messaging_logs_enabled, null)
+    }
   }
 
   dynamic "cors" {

@@ -11,11 +11,13 @@ output "name" {
 output "primary_connection_string" {
   description = "The primary connection string of the SignalR Service"
   value       = azurerm_signalr_service.signalr_service.primary_connection_string
+  sensitive   = true
 }
 
 output "secondary_connection_string" {
   description = "The secondary connection string of the SignalR Service"
   value       = azurerm_signalr_service.signalr_service.secondary_connection_string
+  sensitive   = true
 }
 
 output "resource_group_name" {
