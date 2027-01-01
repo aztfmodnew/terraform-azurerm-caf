@@ -42,4 +42,34 @@ resource "azurerm_lighthouse_definition" "definition" {
 
     }
   }
+
+  dynamic "eligible_authorization" {
+    for_each = try(var.settings.eligible_authorizations, {})
+
+    content {
+      role_definition_id     = try(eligible_authorization.value.role_definition_id, null)
+      principal_id           = eligible_authorization.value.principal_id
+      principal_display_name = try(eligible_authorization.value.principal_display_name, null)
+
+      dynamic "just_in_time_access_policy" {
+        for_each = try(eligible_authorization.value.just_in_time_access_policy, null) == null ? [] : [eligible_authorization.value.just_in_time_access_policy]
+
+        content {
+          maximum_activation_duration = try(just_in_time_access_policy.value.maximum_activation_duration, null)
+          multi_factor_auth_provider  = try(just_in_time_access_policy.value.multi_factor_auth_provider, null)
+        }
+      }
+    }
+  }
+
+  dynamic "plan" {
+    for_each = try(var.settings.plan, null) == null ? [] : [var.settings.plan]
+
+    content {
+      name      = plan.value.name
+      publisher = plan.value.publisher
+      product   = plan.value.product
+      version   = plan.value.version
+    }
+  }
 }

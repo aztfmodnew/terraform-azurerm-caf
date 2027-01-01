@@ -22,4 +22,13 @@ resource "azurerm_key_vault_key" "key" {
       }
     }
   }
+
+  dynamic "release_policy" {
+    for_each = try(var.settings.release_policy, null) == null ? [] : [var.settings.release_policy]
+
+    content {
+      json      = release_policy.value.json
+      immutable = try(release_policy.value.immutable, null)
+    }
+  }
 }
