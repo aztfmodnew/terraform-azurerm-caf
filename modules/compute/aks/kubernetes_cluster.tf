@@ -72,7 +72,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
     dynamic "linux_os_config" {
       for_each = try(var.settings.default_node_pool.linux_os_config, null) == null ? [] : [var.settings.default_node_pool.linux_os_config]
       content {
-        swap_file_size_mb = try(linux_os_config.value.allowed_unsafe_sysctls, null)
+        swap_file_size_mb = try(linux_os_config.value.swap_file_size_mb, null)
         dynamic "sysctl_config" {
           for_each = try(linux_os_config.value.sysctl_config, null) == null ? [] : [linux_os_config.value.sysctl_config]
           content {
@@ -487,6 +487,27 @@ node_os_upgrade_channel must be set to NodeImage if automatic_upgrade_channel ha
 
     content {
       dns_zone_ids = try(web_app_routing.value.dns_zone_ids, null)
+    }
+  }
+
+  ai_toolchain_operator_enabled       = try(var.settings.ai_toolchain_operator_enabled, null)
+  custom_ca_trust_certificates_base64 = try(var.settings.custom_ca_trust_certificates_base64, null)
+
+  dynamic "bootstrap_profile" {
+    for_each = try(var.settings.bootstrap_profile, null) == null ? [] : [var.settings.bootstrap_profile]
+
+    content {
+      artifact_source       = try(bootstrap_profile.value.artifact_source, null)
+      container_registry_id = try(bootstrap_profile.value.container_registry_id, null)
+    }
+  }
+
+  dynamic "upgrade_override" {
+    for_each = try(var.settings.upgrade_override, null) == null ? [] : [var.settings.upgrade_override]
+
+    content {
+      force_upgrade_enabled = upgrade_override.value.force_upgrade_enabled
+      effective_until       = try(upgrade_override.value.effective_until, null)
     }
   }
 

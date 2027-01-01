@@ -21,3 +21,7 @@ output "platform_reserved_dns_ip_address" {
 output "static_ip_address" {
   value = try(var.settings.internal_load_balancer_enabled, false) == true ? azurerm_container_app_environment.cae.static_ip_address : null
 }
+
+output "identity" {
+  value = azurerm_container_app_environment.cae.identity
+}
