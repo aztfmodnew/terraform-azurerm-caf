@@ -28,7 +28,7 @@ resource "azurerm_container_app_environment" "cae" {
 
     content {
       type         = identity.value.type
-      identity_ids = try(identity.value.identity_ids, null)
+      identity_ids = length(local.managed_identities) > 0 ? local.managed_identities : null
     }
   }
 

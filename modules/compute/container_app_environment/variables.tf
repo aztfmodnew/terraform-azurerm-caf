@@ -26,3 +26,8 @@ variable "settings" {
   type        = any
 }
 variable "subnet_id" {}
+
+variable "managed_identities" {
+  description = "(Optional) Map of managed identities for UserAssigned identity resolution."
+  default     = {}
+}

@@ -12,6 +12,7 @@ module "container_app_environments" {
   diagnostic_profiles  = try(each.value.diagnostic_profiles, {})
   diagnostics          = local.combined_diagnostics
   global_settings      = local.global_settings
+  managed_identities   = local.combined_objects_managed_identities
   settings             = each.value
 }
 

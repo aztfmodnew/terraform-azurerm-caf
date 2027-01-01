@@ -8,7 +8,7 @@ mock_provider "azurecaf" {
   }
 }
 
-run "storage_account_public_network_access_modern_and_legacy" {
+run "storage_account_public_network_access_legacy_null_and_bool" {
   command = plan
 
   module {
@@ -33,6 +33,7 @@ run "storage_account_public_network_access_modern_and_legacy" {
       name                          = "stwave3"
       account_tier                  = "Standard"
       account_replication_type      = "ZRS"
+      public_network_access         = null
       public_network_access_enabled = false
       allowed_copy_scope            = "AAD"
       smb_oauth_enabled             = true
@@ -41,7 +42,7 @@ run "storage_account_public_network_access_modern_and_legacy" {
 
   assert {
     condition     = azurerm_storage_account.stg.public_network_access == "Disabled"
-    error_message = "Expected legacy boolean public_network_access_enabled = false to map to public_network_access = 'Disabled'."
+    error_message = "Expected public_network_access = null with legacy public_network_access_enabled = false to resolve to 'Disabled'."
   }
 
   assert {
@@ -52,6 +53,39 @@ run "storage_account_public_network_access_modern_and_legacy" {
   assert {
     condition     = azurerm_storage_account.stg.smb_oauth_enabled == true
     error_message = "Expected smb_oauth_enabled to be wired on azurerm_storage_account."
+  }
+}
+
+run "storage_account_public_network_access_legacy_string_false" {
+  command = plan
+
+  module {
+    source = "../modules/storage_account"
+  }
+
+  variables {
+    global_settings = {
+      prefixes      = []
+      random_length = 0
+      passthrough   = true
+      use_slug      = false
+      tags          = {}
+      environment   = "dev"
+    }
+    client_config   = { landingzone_key = "local" }
+    base_tags       = false
+    var_folder_path = ""
+    diagnostics     = { diagnostics_definition = {} }
+    resource_group  = { name = "rg-stg", location = "westeurope", tags = {} }
+    storage_account = {
+      name                          = "stwave3str"
+      public_network_access_enabled = "false"
+    }
+  }
+
+  assert {
+    condition     = azurerm_storage_account.stg.public_network_access == "Disabled"
+    error_message = "Expected legacy string public_network_access_enabled = 'false' to resolve to 'Disabled'."
   }
 }
 
@@ -104,12 +138,25 @@ run "container_registry_enterprise_features" {
       tags          = {}
       regions       = { region1 = "westeurope" }
     }
-    client_config  = { landingzone_key = "local" }
-    base_tags      = false
-    diagnostics    = { diagnostics_definition = {} }
-    resource_group = { name = "rg-acr", location = "westeurope", tags = {} }
-    name           = "acrw3"
-    sku            = "Premium"
+    client_config                 = { landingzone_key = "local" }
+    base_tags                     = false
+    diagnostics                   = { diagnostics_definition = {} }
+    resource_group                = { name = "rg-acr", location = "westeurope", tags = {} }
+    name                          = "acrw3"
+    sku                           = "Premium"
+    public_network_access_enabled = false
+    managed_identities = {
+      local = {
+        acr_uami = {
+          id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-acr/providers/Microsoft.ManagedIdentity/userAssignedIdentities/uami-acr-local"
+        }
+      }
+      platform = {
+        shared_uami = {
+          id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-shared/providers/Microsoft.ManagedIdentity/userAssignedIdentities/uami-acr-remote"
+        }
+      }
+    }
     settings = {
       zone_redundancy_enabled                      = true
       export_policy_enabled                        = false
@@ -120,8 +167,18 @@ run "container_registry_enterprise_features" {
       azuread_authentication_as_arm_policy_enabled = true
       role_assignment_mode                         = "AbacRepositoryPermissions"
       retention_policy_in_days                     = 30
+      encryption = {
+        key_vault_key_id   = "https://kv-acr.vault.azure.net/keys/cmk-acr/00000000000000000000000000000001"
+        identity_client_id = "11111111-1111-1111-1111-111111111111"
+      }
       identity = {
-        type = "SystemAssigned"
+        type                  = "UserAssigned"
+        managed_identity_keys = ["acr_uami"]
+        remote = {
+          platform = {
+            managed_identity_keys = ["shared_uami"]
+          }
+        }
       }
     }
   }
@@ -137,8 +194,13 @@ run "container_registry_enterprise_features" {
   }
 
   assert {
-    condition     = azurerm_container_registry.acr.identity[0].type == "SystemAssigned"
-    error_message = "Expected identity block on azurerm_container_registry."
+    condition     = length(azurerm_container_registry.acr.encryption) == 1 && azurerm_container_registry.acr.encryption[0].identity_client_id == "11111111-1111-1111-1111-111111111111"
+    error_message = "Expected singleton settings.encryption object to expand cleanly on azurerm_container_registry."
+  }
+
+  assert {
+    condition     = azurerm_container_registry.acr.identity[0].type == "UserAssigned" && length(azurerm_container_registry.acr.identity[0].identity_ids) == 2
+    error_message = "Expected local and remote managed identities to resolve on azurerm_container_registry."
   }
 }
 
@@ -166,6 +228,18 @@ run "container_app_environment_modern_features" {
     diagnostic_profiles  = {}
     combined_diagnostics = { diagnostics_definition = {} }
     subnet_id            = null
+    managed_identities = {
+      local = {
+        cae_uami = {
+          id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-cae/providers/Microsoft.ManagedIdentity/userAssignedIdentities/uami-cae-local"
+        }
+      }
+      platform = {
+        shared_uami = {
+          id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-shared/providers/Microsoft.ManagedIdentity/userAssignedIdentities/uami-cae-remote"
+        }
+      }
+    }
     settings = {
       name                               = "cae-w3"
       logs_destination                   = "log-analytics"
@@ -180,7 +254,13 @@ run "container_app_environment_modern_features" {
         }
       ]
       identity = {
-        type = "SystemAssigned"
+        type                  = "UserAssigned"
+        managed_identity_keys = ["cae_uami"]
+        remote = {
+          platform = {
+            managed_identity_keys = ["shared_uami"]
+          }
+        }
       }
     }
   }
@@ -196,8 +276,8 @@ run "container_app_environment_modern_features" {
   }
 
   assert {
-    condition     = azurerm_container_app_environment.cae.identity[0].type == "SystemAssigned"
-    error_message = "Expected identity block on azurerm_container_app_environment."
+    condition     = azurerm_container_app_environment.cae.identity[0].type == "UserAssigned" && length(azurerm_container_app_environment.cae.identity[0].identity_ids) == 2
+    error_message = "Expected local and remote managed identities to resolve on azurerm_container_app_environment."
   }
 }
 

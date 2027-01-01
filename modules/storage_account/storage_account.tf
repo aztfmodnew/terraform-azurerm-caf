@@ -38,8 +38,10 @@ resource "azurerm_storage_account" "stg" {
   table_encryption_key_type         = try(var.storage_account.table_encryption_key_type, null)
   tags                              = merge(local.tags, try(var.storage_account.tags, null), local.caf_tags)
   public_network_access = try(
-    var.storage_account.public_network_access,
-    var.storage_account.public_network_access_enabled == true ? "Enabled" : var.storage_account.public_network_access_enabled == false ? "Disabled" : null,
+    coalesce(
+      try(var.storage_account.public_network_access, null),
+      try(tobool(var.storage_account.public_network_access_enabled) ? "Enabled" : "Disabled", null)
+    ),
     null
   )
   allowed_copy_scope                = try(var.storage_account.allowed_copy_scope, null)

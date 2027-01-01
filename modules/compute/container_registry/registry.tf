@@ -26,14 +26,14 @@ resource "azurerm_container_registry" "acr" {
   azuread_authentication_as_arm_policy_enabled = try(var.settings.azuread_authentication_as_arm_policy_enabled, null)
   role_assignment_mode                         = try(var.settings.role_assignment_mode, null)
   retention_policy_in_days                     = try(var.settings.retention_policy_in_days, null)
-  encryption                                   = try(var.settings.encryption, null)
+  encryption                                   = try(var.settings.encryption, null) == null ? null : try(tolist(var.settings.encryption), [var.settings.encryption])
 
   dynamic "identity" {
     for_each = try(var.settings.identity, null) == null ? [] : [var.settings.identity]
 
     content {
       type         = identity.value.type
-      identity_ids = try(identity.value.identity_ids, null)
+      identity_ids = length(local.managed_identities) > 0 ? local.managed_identities : null
     }
   }
 
