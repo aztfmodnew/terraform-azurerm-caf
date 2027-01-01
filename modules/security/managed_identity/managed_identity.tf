@@ -12,8 +12,8 @@ resource "azurerm_user_assigned_identity" "msi" {
   name                = azurecaf_name.msi.result
   resource_group_name = var.resource_group_name
   location            = var.location
+  isolation_scope     = try(var.settings.isolation_scope, null)
   tags                = local.tags
-
 }
 
 resource "time_sleep" "propagate_to_azuread" {
