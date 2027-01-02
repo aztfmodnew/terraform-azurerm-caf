@@ -164,3 +164,8 @@ variable "windows_web_apps" {
   type        = any
   default     = {}
 }
+
+variable "function_app_flex_consumptions" {
+  type    = any
+  default = {}
+}

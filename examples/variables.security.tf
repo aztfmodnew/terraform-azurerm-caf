@@ -112,3 +112,8 @@ variable "sentinel_dc_threat_intelligence" {
   type    = any
   default = {}
 }
+
+variable "keyvault_managed_hsms" {
+  type    = any
+  default = {}
+}

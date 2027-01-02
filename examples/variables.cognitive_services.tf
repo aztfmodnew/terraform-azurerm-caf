@@ -22,3 +22,8 @@ variable "cognitive_deployment" {
   type    = any
   default = {}
 }
+
+variable "ai_foundry" {
+  type    = any
+  default = {}
+}

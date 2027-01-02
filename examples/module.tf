@@ -96,6 +96,7 @@ module "example" {
 
   cognitive_services = {
     ai_services                            = var.ai_services
+    ai_foundry                             = var.ai_foundry
     cognitive_account_project              = var.cognitive_account_project
     cognitive_services_account             = var.cognitive_services_account
     cognitive_account_customer_managed_key = var.cognitive_account_customer_managed_key
@@ -115,6 +116,7 @@ module "example" {
     aro_clusters                           = var.aro_clusters
     availability_sets                      = var.availability_sets
     azure_container_registries             = var.azure_container_registries
+    container_registry_cache_rules         = var.container_registry_cache_rules
     batch_accounts                         = var.batch_accounts
     batch_applications                     = var.batch_applications
     batch_jobs                             = var.batch_jobs
@@ -139,6 +141,7 @@ module "example" {
     wvd_applications                       = var.wvd_applications
     wvd_application_groups                 = var.wvd_application_groups
     wvd_host_pools                         = var.wvd_host_pools
+    virtual_desktop_scaling_plans          = var.virtual_desktop_scaling_plans
     wvd_workspaces                         = var.wvd_workspaces
   }
   diagnostics = {
@@ -299,6 +302,7 @@ module "example" {
 
   security = {
     disk_encryption_sets                  = var.disk_encryption_sets
+    keyvault_managed_hsms                 = var.keyvault_managed_hsms
     dynamic_keyvault_secrets              = var.dynamic_keyvault_secrets
     keyvault_certificate_issuers          = var.keyvault_certificate_issuers
     keyvault_certificate_requests         = var.keyvault_certificate_requests
@@ -367,6 +371,7 @@ module "example" {
     app_service_environments                          = var.app_service_environments
     app_service_environments_v3                       = var.app_service_environments_v3
     linux_function_apps                               = var.linux_function_apps
+    function_app_flex_consumptions                    = var.function_app_flex_consumptions
     linux_web_apps                                    = var.linux_web_apps
 
     service_plans         = var.service_plans

@@ -117,6 +117,7 @@ locals {
     aro_clusters                           = try(var.compute.aro_clusters, {})
     availability_sets                      = try(var.compute.availability_sets, {})
     azure_container_registries             = try(var.compute.azure_container_registries, {})
+    container_registry_cache_rules         = try(var.compute.container_registry_cache_rules, {})
     bastion_hosts                          = try(var.compute.bastion_hosts, {})
     batch_accounts                         = try(var.compute.batch_accounts, {})
     batch_applications                     = try(var.compute.batch_applications, {})
@@ -138,6 +139,7 @@ locals {
     wvd_applications                       = try(var.compute.wvd_applications, {})
     wvd_application_groups                 = try(var.compute.wvd_application_groups, {})
     wvd_host_pools                         = try(var.compute.wvd_host_pools, {})
+    virtual_desktop_scaling_plans          = try(var.compute.virtual_desktop_scaling_plans, {})
     wvd_workspaces                         = try(var.compute.wvd_workspaces, {})
     virtual_machines                       = try(var.compute.virtual_machines, {})
     virtual_machine_scale_sets             = try(var.compute.virtual_machine_scale_sets, {})
@@ -296,6 +298,7 @@ locals {
 
   cognitive_services = {
     ai_services                            = try(var.cognitive_services.ai_services, {})
+    ai_foundry                             = try(var.cognitive_services.ai_foundry, {})
     cognitive_account_project              = try(var.cognitive_services.cognitive_account_project, {})
     cognitive_services_account             = try(var.cognitive_services.cognitive_services_account, {})
     cognitive_account_customer_managed_key = try(var.cognitive_services.cognitive_account_customer_managed_key, {})
@@ -430,6 +433,7 @@ locals {
 
   security = {
     disk_encryption_sets                  = try(var.security.disk_encryption_sets, {})
+    keyvault_managed_hsms                 = try(var.security.keyvault_managed_hsms, {})
     dynamic_keyvault_secrets              = try(var.security.dynamic_keyvault_secrets, {})
     keyvault_certificate_issuers          = try(var.security.keyvault_certificate_issuers, {})
     keyvault_certificate_requests         = try(var.security.keyvault_certificate_requests, {})
@@ -499,12 +503,13 @@ locals {
     azurerm_application_insights_web_test             = try(var.webapp.azurerm_application_insights_web_test, {})
     azurerm_application_insights_standard_web_test    = try(var.webapp.azurerm_application_insights_standard_web_test, {})
 
-    linux_function_apps   = try(var.webapp.linux_function_apps, {})
-    linux_web_apps        = try(var.webapp.linux_web_apps, {})
-    windows_function_apps = try(var.webapp.windows_function_apps, {})
-    windows_web_apps      = try(var.webapp.windows_web_apps, {})
-    static_sites          = try(var.webapp.static_sites, {})
-    service_plans         = try(var.webapp.service_plans, {})
+    linux_function_apps            = try(var.webapp.linux_function_apps, {})
+    function_app_flex_consumptions = try(var.webapp.function_app_flex_consumptions, {})
+    linux_web_apps                 = try(var.webapp.linux_web_apps, {})
+    windows_function_apps          = try(var.webapp.windows_function_apps, {})
+    windows_web_apps               = try(var.webapp.windows_web_apps, {})
+    static_sites                   = try(var.webapp.static_sites, {})
+    service_plans                  = try(var.webapp.service_plans, {})
   }
 
   enable = {

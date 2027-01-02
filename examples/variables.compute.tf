@@ -142,3 +142,13 @@ variable "container_app_environment_storages" {
   type    = any
   default = {}
 }
+
+variable "container_registry_cache_rules" {
+  type    = any
+  default = {}
+}
+
+variable "virtual_desktop_scaling_plans" {
+  type    = any
+  default = {}
+}
