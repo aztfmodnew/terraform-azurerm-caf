@@ -21,7 +21,7 @@ resource "azurerm_kubernetes_fleet_member" "member" {
   kubernetes_fleet_id = azurerm_kubernetes_fleet_manager.fleet.id
   kubernetes_cluster_id = coalesce(
     each.value.kubernetes_cluster_id,
-    try(var.remote_objects.aks_clusters[coalesce(each.value.lz_key, var.client_config.landingzone_key)][each.value.aks_cluster_key].id, null)
+    try(var.remote_objects.aks_clusters[coalesce(each.value.lz_key, try(var.client_config.landingzone_key, null))][each.value.aks_cluster_key].id, null)
   )
   group = each.value.group
 }

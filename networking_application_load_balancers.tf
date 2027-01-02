@@ -12,6 +12,7 @@ module "application_load_balancers" {
     vnets                            = local.combined_objects_vnets
     virtual_subnets                  = local.combined_objects_virtual_subnets
     application_gateway_waf_policies = local.combined_objects_application_gateway_waf_policies
+    diagnostics                      = local.combined_diagnostics
   }
 }
 

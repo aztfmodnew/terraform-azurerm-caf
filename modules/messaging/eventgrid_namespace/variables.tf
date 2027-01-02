@@ -106,7 +106,38 @@ variable "settings" {
   }
 
   validation {
-    condition     = var.settings.public_network_access == null || contains(["Enabled", "Disabled"], var.settings.public_network_access)
+    condition     = var.settings.public_network_access == null ? true : contains(["Enabled", "Disabled"], var.settings.public_network_access)
     error_message = "settings.public_network_access must be 'Enabled' or 'Disabled' when specified."
   }
+
+  validation {
+    condition = var.settings.public_network_access != "Disabled" ? true : alltrue([
+      for tsc in var.settings.topic_spaces_configuration : tsc.route_topic_id == null
+    ])
+    error_message = "topic_spaces_configuration.route_topic_id cannot be used when public_network_access is 'Disabled'."
+  }
+}
+
+variable "private_endpoints" {
+  description = "Map of private endpoints to attach to the Event Grid Namespace."
+  type        = any
+  default     = {}
+}
+
+variable "vnets" {
+  description = "Combined VNets map for private endpoint subnet resolution."
+  type        = any
+  default     = {}
+}
+
+variable "virtual_subnets" {
+  description = "Combined virtual subnets map for private endpoint subnet resolution."
+  type        = any
+  default     = {}
+}
+
+variable "private_dns" {
+  description = "Combined private DNS zones map for private endpoint DNS integration."
+  type        = any
+  default     = {}
 }

@@ -71,7 +71,8 @@ variable "settings" {
       lz_key                             = optional(string)
       tags                               = optional(map(string))
     })), {})
-    tags = optional(map(string))
+    diagnostic_profiles = optional(any, {})
+    tags                = optional(map(string))
     timeouts = optional(object({
       create = optional(string)
       read   = optional(string)

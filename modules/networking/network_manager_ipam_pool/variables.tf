@@ -55,10 +55,14 @@ variable "settings" {
     network_manager_id     = optional(string)
     network_manager_key    = optional(string)
     network_manager_lz_key = optional(string)
-    lz_key                 = optional(string)
-    display_name           = optional(string)
-    description            = optional(string)
-    parent_pool_name       = optional(string)
+    network_manager = optional(object({
+      key    = string
+      lz_key = optional(string)
+    }))
+    lz_key           = optional(string)
+    display_name     = optional(string)
+    description      = optional(string)
+    parent_pool_name = optional(string)
     static_cidrs = optional(map(object({
       name                               = string
       address_prefixes                   = optional(list(string))
@@ -84,7 +88,7 @@ variable "settings" {
   }
 
   validation {
-    condition     = var.settings.network_manager_id != null || var.settings.network_manager_key != null
-    error_message = "Either settings.network_manager_id or settings.network_manager_key must be provided."
+    condition     = var.settings.network_manager_id != null || var.settings.network_manager_key != null || var.settings.network_manager != null
+    error_message = "One of settings.network_manager_id, settings.network_manager_key, or settings.network_manager must be provided."
   }
 }

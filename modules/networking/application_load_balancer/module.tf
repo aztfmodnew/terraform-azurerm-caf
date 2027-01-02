@@ -28,8 +28,8 @@ resource "azurerm_application_load_balancer_subnet_association" "subnet_associat
   application_load_balancer_id = azurerm_application_load_balancer.alb.id
   subnet_id = coalesce(
     each.value.subnet_id,
-    try(var.remote_objects.vnets[coalesce(each.value.lz_key, var.client_config.landingzone_key)][each.value.vnet_key].subnets[each.value.subnet_key].id, null),
-    try(var.remote_objects.virtual_subnets[coalesce(each.value.lz_key, var.client_config.landingzone_key)][each.value.subnet_key].id, null)
+    try(var.remote_objects.vnets[coalesce(each.value.lz_key, try(var.client_config.landingzone_key, null))][each.value.vnet_key].subnets[each.value.subnet_key].id, null),
+    try(var.remote_objects.virtual_subnets[coalesce(each.value.lz_key, try(var.client_config.landingzone_key, null))][each.value.subnet_key].id, null)
   )
   tags = merge(local.tags, coalesce(each.value.tags, {}))
 }
@@ -41,7 +41,7 @@ resource "azurerm_application_load_balancer_security_policy" "security_policy" {
   application_load_balancer_id = azurerm_application_load_balancer.alb.id
   web_application_firewall_policy_id = coalesce(
     each.value.web_application_firewall_policy_id,
-    try(var.remote_objects.application_gateway_waf_policies[coalesce(each.value.lz_key, var.client_config.landingzone_key)][each.value.waf_policy_key].id, null)
+    try(var.remote_objects.application_gateway_waf_policies[coalesce(each.value.lz_key, try(var.client_config.landingzone_key, null))][each.value.waf_policy_key].id, null)
   )
   tags = merge(local.tags, coalesce(each.value.tags, {}))
 }
