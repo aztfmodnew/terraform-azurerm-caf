@@ -413,3 +413,13 @@ variable "traffic_manager_profile" {
   type    = any
   default = {}
 }
+
+variable "network_manager_ipam_pools" {
+  type    = any
+  default = {}
+}
+
+variable "application_load_balancers" {
+  type    = any
+  default = {}
+}

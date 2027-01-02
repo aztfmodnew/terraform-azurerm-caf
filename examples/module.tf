@@ -113,6 +113,7 @@ module "example" {
   }
   compute = {
     aks_clusters                           = var.aks_clusters
+    kubernetes_fleet_managers              = var.kubernetes_fleet_managers
     aro_clusters                           = var.aro_clusters
     availability_sets                      = var.availability_sets
     azure_container_registries             = var.azure_container_registries
@@ -123,6 +124,7 @@ module "example" {
     batch_pools                            = var.batch_pools
     bastion_hosts                          = var.bastion_hosts
     container_apps                         = var.container_apps
+    container_app_jobs                     = var.container_app_jobs
     container_app_dapr_components          = var.container_app_dapr_components
     container_app_environments             = var.container_app_environments
     container_app_environment_certificates = var.container_app_environment_certificates
@@ -202,6 +204,7 @@ module "example" {
     servicebus_topics                   = var.servicebus_topics
     servicebus_queues                   = var.servicebus_queues
     eventgrid_domain                    = var.eventgrid_domain
+    eventgrid_namespaces                = var.eventgrid_namespaces
     eventgrid_topic                     = var.eventgrid_topic
     eventgrid_event_subscription        = var.eventgrid_event_subscription
     eventgrid_domain_topic              = var.eventgrid_domain_topic
@@ -243,6 +246,8 @@ module "example" {
     local_network_gateways                                  = var.local_network_gateways
     nat_gateways                                            = var.nat_gateways
     network_managers                                        = var.network_managers
+    network_manager_ipam_pools                              = var.network_manager_ipam_pools
+    application_load_balancers                              = var.application_load_balancers
     network_manager_admin_rules                             = var.network_manager_admin_rules
     network_manager_admin_rule_collections                  = var.network_manager_admin_rule_collections
     network_manager_connectivity_configurations             = var.network_manager_connectivity_configurations
@@ -330,25 +335,29 @@ module "example" {
   }
 
   shared_services = {
-    automations                    = var.automations
-    automation_powershell72_module = var.automation_powershell72_module
-    automation_schedules           = var.automation_schedules
-    automation_runbooks            = var.automation_runbooks
-    automation_log_analytics_links = var.automation_log_analytics_links
-    consumption_budgets            = var.consumption_budgets
-    image_definitions              = var.image_definitions
-    log_analytics_storage_insights = var.log_analytics_storage_insights
-    management_locks               = var.management_locks
-    monitor_action_groups          = var.monitor_action_groups
-    monitor_autoscale_settings     = var.monitor_autoscale_settings
-    monitoring                     = var.monitoring
-    monitor_metric_alert           = var.monitor_metric_alert
-    monitor_activity_log_alert     = var.monitor_activity_log_alert
-    monitor_private_link_scopes    = var.monitor_private_link_scopes
-    packer_build                   = var.packer_build
-    packer_service_principal       = var.packer_service_principal
-    recovery_vaults                = var.recovery_vaults
-    shared_image_galleries         = var.shared_image_galleries
+    automations                               = var.automations
+    automation_powershell72_module            = var.automation_powershell72_module
+    automation_schedules                      = var.automation_schedules
+    automation_runbooks                       = var.automation_runbooks
+    automation_log_analytics_links            = var.automation_log_analytics_links
+    consumption_budgets                       = var.consumption_budgets
+    image_definitions                         = var.image_definitions
+    log_analytics_storage_insights            = var.log_analytics_storage_insights
+    management_locks                          = var.management_locks
+    monitor_action_groups                     = var.monitor_action_groups
+    monitor_autoscale_settings                = var.monitor_autoscale_settings
+    monitoring                                = var.monitoring
+    monitor_metric_alert                      = var.monitor_metric_alert
+    monitor_activity_log_alert                = var.monitor_activity_log_alert
+    monitor_private_link_scopes               = var.monitor_private_link_scopes
+    monitor_data_collection_endpoints         = var.monitor_data_collection_endpoints
+    monitor_data_collection_rules             = var.monitor_data_collection_rules
+    monitor_data_collection_rule_associations = var.monitor_data_collection_rule_associations
+    monitor_workspaces                        = var.monitor_workspaces
+    packer_build                              = var.packer_build
+    packer_service_principal                  = var.packer_service_principal
+    recovery_vaults                           = var.recovery_vaults
+    shared_image_galleries                    = var.shared_image_galleries
   }
   storage = {
     netapp_accounts                 = var.netapp_accounts

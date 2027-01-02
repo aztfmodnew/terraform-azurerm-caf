@@ -143,6 +143,16 @@ variable "container_app_environment_storages" {
   default = {}
 }
 
+variable "container_app_jobs" {
+  type    = any
+  default = {}
+}
+
+variable "kubernetes_fleet_managers" {
+  type    = any
+  default = {}
+}
+
 variable "container_registry_cache_rules" {
   type    = any
   default = {}
