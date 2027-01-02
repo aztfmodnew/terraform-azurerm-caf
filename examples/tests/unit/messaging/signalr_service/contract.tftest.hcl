@@ -42,12 +42,12 @@ run "signalr_live_trace_block" {
   }
 
   assert {
-    condition     = azurerm_signalr_service.signalr_service.live_trace[0].enabled == true && azurerm_signalr_service.signalr_service.live_trace[0].http_request_logs_enabled == false
-    error_message = "Expected live_trace block to be wired on azurerm_signalr_service."
+    condition     = azurerm_signalr_service.signalr_service.live_trace[0].enabled == true && azurerm_signalr_service.signalr_service.live_trace[0].connectivity_logs_enabled == true && azurerm_signalr_service.signalr_service.live_trace[0].http_request_logs_enabled == false && azurerm_signalr_service.signalr_service.live_trace[0].messaging_logs_enabled == true
+    error_message = "Expected all four live_trace flags to be wired on azurerm_signalr_service."
   }
 }
 
-run "signalr_live_trace_enabled_legacy_compat" {
+run "signalr_live_trace_precedence_over_legacy" {
   command = plan
 
   module {
@@ -64,7 +64,47 @@ run "signalr_live_trace_enabled_legacy_compat" {
     }
     client_config = { landingzone_key = "local" }
     settings = {
-      name                = "sigr-legacy"
+      name                = "sigr-precedence"
+      location            = "westeurope"
+      resource_group_name = "rg-msg"
+      live_trace_enabled  = false
+      live_trace = {
+        enabled                   = true
+        connectivity_logs_enabled = false
+        http_request_logs_enabled = true
+        messaging_logs_enabled    = false
+      }
+      sku = {
+        name     = "Standard_S1"
+        capacity = 1
+      }
+    }
+  }
+
+  assert {
+    condition     = azurerm_signalr_service.signalr_service.live_trace[0].enabled == true && azurerm_signalr_service.signalr_service.live_trace[0].connectivity_logs_enabled == false && azurerm_signalr_service.signalr_service.live_trace[0].http_request_logs_enabled == true && azurerm_signalr_service.signalr_service.live_trace[0].messaging_logs_enabled == false
+    error_message = "Expected modern live_trace block to take precedence over conflicting legacy live_trace_enabled."
+  }
+}
+
+run "signalr_live_trace_enabled_legacy_false" {
+  command = plan
+
+  module {
+    source = "../modules/messaging/signalr_service"
+  }
+
+  variables {
+    global_settings = {
+      prefixes      = []
+      random_length = 0
+      passthrough   = true
+      use_slug      = false
+      tags          = {}
+    }
+    client_config = { landingzone_key = "local" }
+    settings = {
+      name                = "sigr-legacy-false"
       location            = "westeurope"
       resource_group_name = "rg-msg"
       live_trace_enabled  = false
@@ -78,5 +118,72 @@ run "signalr_live_trace_enabled_legacy_compat" {
   assert {
     condition     = azurerm_signalr_service.signalr_service.live_trace[0].enabled == false
     error_message = "Expected legacy live_trace_enabled = false to map cleanly into live_trace[0].enabled."
+  }
+}
+
+run "signalr_live_trace_enabled_legacy_true" {
+  command = plan
+
+  module {
+    source = "../modules/messaging/signalr_service"
+  }
+
+  variables {
+    global_settings = {
+      prefixes      = []
+      random_length = 0
+      passthrough   = true
+      use_slug      = false
+      tags          = {}
+    }
+    client_config = { landingzone_key = "local" }
+    settings = {
+      name                = "sigr-legacy-true"
+      location            = "westeurope"
+      resource_group_name = "rg-msg"
+      live_trace_enabled  = true
+      sku = {
+        name     = "Standard_S1"
+        capacity = 1
+      }
+    }
+  }
+
+  assert {
+    condition     = azurerm_signalr_service.signalr_service.live_trace[0].enabled == true
+    error_message = "Expected legacy live_trace_enabled = true to map cleanly into live_trace[0].enabled."
+  }
+}
+
+run "signalr_live_trace_omitted" {
+  command = plan
+
+  module {
+    source = "../modules/messaging/signalr_service"
+  }
+
+  variables {
+    global_settings = {
+      prefixes      = []
+      random_length = 0
+      passthrough   = true
+      use_slug      = false
+      tags          = {}
+    }
+    client_config = { landingzone_key = "local" }
+    settings = {
+      name                = "sigr-default"
+      location            = "westeurope"
+      resource_group_name = "rg-msg"
+      sku = {
+        name     = "Standard_S1"
+        capacity = 1
+      }
+    }
+  }
+
+  assert {
+    condition     = azurerm_signalr_service.signalr_service.sku[0].name == "Standard_S1" && azurerm_signalr_service.signalr_service.location == "westeurope"
+    error_message = "Expected azurerm_signalr_service to plan cleanly when both live_trace and live_trace_enabled are omitted."
   }
 }

@@ -136,6 +136,7 @@ locals {
     storage_containers          = local.combined_objects_storage_containers
     storage_account_file_shares = local.combined_objects_storage_account_file_shares
     dynamic_keyvault_secrets    = local.dynamic_keyvault_secrets
+    cdn_frontdoor_profiles      = local.combined_objects_cdn_frontdoor_profiles
   }
 
 
@@ -216,7 +217,6 @@ locals {
     wvd_host_pools              = local.combined_objects_wvd_host_pools
     wvd_workspaces              = local.combined_objects_wvd_workspaces
     application_insights        = local.combined_objects_application_insights
-    cdn_frontdoor_profiles      = local.combined_objects_cdn_frontdoor_profiles
     container_app_environments  = local.combined_objects_container_app_environments
     cosmos_dbs                  = local.combined_objects_cosmos_dbs
     eventgrid_domains           = local.combined_objects_eventgrid_domains
