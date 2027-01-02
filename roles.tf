@@ -247,6 +247,10 @@ locals {
     application_load_balancers        = local.combined_objects_application_load_balancers
     kubernetes_fleet_managers         = local.combined_objects_kubernetes_fleet_managers
     eventgrid_namespaces              = local.combined_objects_eventgrid_namespaces
+    ai_foundry                        = local.combined_objects_ai_foundry
+    keyvault_managed_hsms             = local.combined_objects_keyvault_managed_hsms
+    virtual_desktop_scaling_plans     = local.combined_objects_virtual_desktop_scaling_plans
+    function_app_flex_consumptions    = local.combined_objects_function_app_flex_consumptions
   }
 
   current_objects_log_analytics = tomap(
