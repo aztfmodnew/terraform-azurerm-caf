@@ -26,7 +26,7 @@ resource "azurerm_signalr_service" "signalr_service" {
   }
 
   dynamic "live_trace" {
-    for_each = try(var.settings.live_trace, null) != null ? [var.settings.live_trace] : (try(var.settings.live_trace_enabled, null) != null ? [{ enabled = tobool(var.settings.live_trace_enabled) }] : [])
+    for_each = try(var.settings.live_trace, null) != null ? [var.settings.live_trace] : (try(var.settings.live_trace_enabled, null) != null ? [{ enabled = tobool(var.settings.live_trace_enabled) }] : [{ enabled = false }])
 
     content {
       enabled                   = try(live_trace.value.enabled, null)

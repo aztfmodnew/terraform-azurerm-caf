@@ -183,7 +183,42 @@ run "signalr_live_trace_omitted" {
   }
 
   assert {
-    condition     = azurerm_signalr_service.signalr_service.sku[0].name == "Standard_S1" && azurerm_signalr_service.signalr_service.location == "westeurope"
-    error_message = "Expected azurerm_signalr_service to plan cleanly when both live_trace and live_trace_enabled are omitted."
+    condition     = length(azurerm_signalr_service.signalr_service.live_trace) == 1 && azurerm_signalr_service.signalr_service.live_trace[0].enabled == false
+    error_message = "Expected an explicitly disabled live_trace block when both live_trace and live_trace_enabled are omitted."
+  }
+}
+
+run "signalr_live_trace_explicit_null" {
+  command = plan
+
+  module {
+    source = "../modules/messaging/signalr_service"
+  }
+
+  variables {
+    global_settings = {
+      prefixes      = []
+      random_length = 0
+      passthrough   = true
+      use_slug      = false
+      tags          = {}
+    }
+    client_config = { landingzone_key = "local" }
+    settings = {
+      name                = "sigr-null"
+      location            = "westeurope"
+      resource_group_name = "rg-msg"
+      live_trace          = null
+      live_trace_enabled  = null
+      sku = {
+        name     = "Standard_S1"
+        capacity = 1
+      }
+    }
+  }
+
+  assert {
+    condition     = length(azurerm_signalr_service.signalr_service.live_trace) == 1 && azurerm_signalr_service.signalr_service.live_trace[0].enabled == false
+    error_message = "Expected an explicitly disabled live_trace block when both live_trace and live_trace_enabled are explicitly null."
   }
 }

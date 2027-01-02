@@ -13,5 +13,6 @@ module "signalr_services" {
 }
 
 output "signalr_services" {
-  value = module.signalr_services
+  value     = module.signalr_services
+  sensitive = true
 }
