@@ -142,3 +142,8 @@ variable "container_app_environment_storages" {
   type    = any
   default = {}
 }
+
+variable "container_app_jobs" {
+  type    = any
+  default = {}
+}
