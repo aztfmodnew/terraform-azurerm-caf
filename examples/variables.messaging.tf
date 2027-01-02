@@ -58,3 +58,8 @@ variable "web_pubsub_hubs" {
   type    = any
   default = {}
 }
+
+variable "eventgrid_namespaces" {
+  type    = any
+  default = {}
+}

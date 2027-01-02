@@ -147,3 +147,8 @@ variable "container_app_jobs" {
   type    = any
   default = {}
 }
+
+variable "kubernetes_fleet_managers" {
+  type    = any
+  default = {}
+}

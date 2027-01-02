@@ -114,6 +114,7 @@ locals {
 
   compute = {
     aks_clusters                           = try(var.compute.aks_clusters, {})
+    kubernetes_fleet_managers              = try(var.compute.kubernetes_fleet_managers, {})
     aro_clusters                           = try(var.compute.aro_clusters, {})
     availability_sets                      = try(var.compute.availability_sets, {})
     azure_container_registries             = try(var.compute.azure_container_registries, {})
@@ -322,6 +323,7 @@ locals {
     servicebus_queues                   = try(var.messaging.servicebus_queues, {})
     servicebus_topics                   = try(var.messaging.servicebus_topics, {})
     eventgrid_domain                    = try(var.messaging.eventgrid_domain, {})
+    eventgrid_namespaces                = try(var.messaging.eventgrid_namespaces, {})
     eventgrid_topic                     = try(var.messaging.eventgrid_topic, {})
     eventgrid_event_subscription        = try(var.messaging.eventgrid_event_subscription, {})
     eventgrid_domain_topic              = try(var.messaging.eventgrid_domain_topic, {})
@@ -370,6 +372,8 @@ locals {
     nat_gateways                                            = try(var.networking.nat_gateways, {})
     network_interface_backend_address_pool_association      = try(var.networking.network_interface_backend_address_pool_association, {})
     network_managers                                        = try(var.networking.network_managers, {})
+    network_manager_ipam_pools                              = try(var.networking.network_manager_ipam_pools, {})
+    application_load_balancers                              = try(var.networking.application_load_balancers, {})
     network_manager_admin_rules                             = try(var.networking.network_manager_admin_rules, {})
     network_manager_admin_rule_collections                  = try(var.networking.network_manager_admin_rule_collections, {})
     network_manager_connectivity_configurations             = try(var.networking.network_manager_connectivity_configurations, {})

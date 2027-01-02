@@ -243,6 +243,10 @@ locals {
     monitor_data_collection_endpoints = local.combined_objects_monitor_data_collection_endpoints
     monitor_data_collection_rules     = local.combined_objects_monitor_data_collection_rules
     monitor_workspaces                = local.combined_objects_monitor_workspaces
+    network_manager_ipam_pools        = local.combined_objects_network_manager_ipam_pools
+    application_load_balancers        = local.combined_objects_application_load_balancers
+    kubernetes_fleet_managers         = local.combined_objects_kubernetes_fleet_managers
+    eventgrid_namespaces              = local.combined_objects_eventgrid_namespaces
   }
 
   current_objects_log_analytics = tomap(
