@@ -112,6 +112,7 @@ module "example" {
   }
   compute = {
     aks_clusters                           = var.aks_clusters
+    kubernetes_fleet_managers              = var.kubernetes_fleet_managers
     aro_clusters                           = var.aro_clusters
     availability_sets                      = var.availability_sets
     azure_container_registries             = var.azure_container_registries
@@ -199,6 +200,7 @@ module "example" {
     servicebus_topics                   = var.servicebus_topics
     servicebus_queues                   = var.servicebus_queues
     eventgrid_domain                    = var.eventgrid_domain
+    eventgrid_namespaces                = var.eventgrid_namespaces
     eventgrid_topic                     = var.eventgrid_topic
     eventgrid_event_subscription        = var.eventgrid_event_subscription
     eventgrid_domain_topic              = var.eventgrid_domain_topic
@@ -240,6 +242,8 @@ module "example" {
     local_network_gateways                                  = var.local_network_gateways
     nat_gateways                                            = var.nat_gateways
     network_managers                                        = var.network_managers
+    network_manager_ipam_pools                              = var.network_manager_ipam_pools
+    application_load_balancers                              = var.application_load_balancers
     network_manager_admin_rules                             = var.network_manager_admin_rules
     network_manager_admin_rule_collections                  = var.network_manager_admin_rule_collections
     network_manager_connectivity_configurations             = var.network_manager_connectivity_configurations
