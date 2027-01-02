@@ -93,6 +93,7 @@ locals {
     azuread_service_principal_passwords            = try(local.combined_objects_azuread_service_principal_passwords, null)
     azuread_users                                  = try(local.combined_objects_azuread_users, null)
     backup_vault_instances                         = try(local.combined_objects_backup_vault_instances, null)
+    data_protection_resource_guards                = try(local.combined_objects_data_protection_resource_guards, null)
     cdn_frontdoor_profiles                         = try(local.combined_objects_cdn_frontdoor_profiles, null)
     firewall_policies                              = try(local.combined_objects_azurerm_firewall_policies, null)
     firewalls                                      = try(local.combined_objects_azurerm_firewalls, null)

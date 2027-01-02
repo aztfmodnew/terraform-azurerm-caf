@@ -194,9 +194,11 @@ module "example" {
     }
   }
   data_protection = {
-    backup_vaults          = var.backup_vaults
-    backup_vault_policies  = var.backup_vault_policies
-    backup_vault_instances = var.backup_vault_instances
+    backup_vaults                     = var.backup_vaults
+    backup_vault_policies             = var.backup_vault_policies
+    backup_vault_instances            = var.backup_vault_instances
+    data_protection_resource_guards   = var.data_protection_resource_guards
+    data_protection_backup_extensions = var.data_protection_backup_extensions
   }
   messaging = {
     signalr_services                    = var.signalr_services

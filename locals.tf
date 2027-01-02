@@ -228,9 +228,11 @@ locals {
   }
 
   data_protection = {
-    backup_vaults          = try(var.data_protection.backup_vaults, {})
-    backup_vault_policies  = try(var.data_protection.backup_vault_policies, {})
-    backup_vault_instances = try(var.data_protection.backup_vault_instances, {})
+    backup_vaults                     = try(var.data_protection.backup_vaults, {})
+    backup_vault_policies             = try(var.data_protection.backup_vault_policies, {})
+    backup_vault_instances            = try(var.data_protection.backup_vault_instances, {})
+    data_protection_resource_guards   = try(var.data_protection.data_protection_resource_guards, {})
+    data_protection_backup_extensions = try(var.data_protection.data_protection_backup_extensions, {})
   }
 
   dynamic_app_settings_combined_objects = {

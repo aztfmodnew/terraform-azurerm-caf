@@ -251,6 +251,7 @@ locals {
     keyvault_managed_hsms             = local.combined_objects_keyvault_managed_hsms
     virtual_desktop_scaling_plans     = local.combined_objects_virtual_desktop_scaling_plans
     function_app_flex_consumptions    = local.combined_objects_function_app_flex_consumptions
+    data_protection_resource_guards   = local.combined_objects_data_protection_resource_guards
   }
 
   current_objects_log_analytics = tomap(
