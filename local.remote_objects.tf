@@ -120,6 +120,8 @@ locals {
     keyvault_managed_hsms                          = try(local.combined_objects_keyvault_managed_hsms, null)
     virtual_desktop_scaling_plans                  = try(local.combined_objects_virtual_desktop_scaling_plans, null)
     function_app_flex_consumptions                 = try(local.combined_objects_function_app_flex_consumptions, null)
+    email_communication_services                   = try(local.combined_objects_email_communication_services, null)
+    dev_centers                                    = try(local.combined_objects_dev_centers, null)
     cosmos_dbs                                     = try(local.combined_objects_cosmos_dbs, null)
     cosmosdb_sql_databases                         = try(local.combined_objects_cosmosdb_sql_databases, null)
     databricks_workspaces                          = try(local.combined_objects_databricks_workspaces, null)

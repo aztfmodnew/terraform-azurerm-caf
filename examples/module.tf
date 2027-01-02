@@ -109,7 +109,8 @@ module "example" {
     chaos_studio = var.chaos_studio
   }
   communication = {
-    communication_services = var.communication_services
+    communication_services       = var.communication_services
+    email_communication_services = var.email_communication_services
   }
   compute = {
     aks_clusters                           = var.aks_clusters
@@ -144,6 +145,7 @@ module "example" {
     wvd_application_groups                 = var.wvd_application_groups
     wvd_host_pools                         = var.wvd_host_pools
     virtual_desktop_scaling_plans          = var.virtual_desktop_scaling_plans
+    dev_centers                            = var.dev_centers
     wvd_workspaces                         = var.wvd_workspaces
   }
   diagnostics = {

@@ -142,6 +142,7 @@ locals {
     wvd_application_groups                 = try(var.compute.wvd_application_groups, {})
     wvd_host_pools                         = try(var.compute.wvd_host_pools, {})
     virtual_desktop_scaling_plans          = try(var.compute.virtual_desktop_scaling_plans, {})
+    dev_centers                            = try(var.compute.dev_centers, {})
     wvd_workspaces                         = try(var.compute.wvd_workspaces, {})
     virtual_machines                       = try(var.compute.virtual_machines, {})
     virtual_machine_scale_sets             = try(var.compute.virtual_machine_scale_sets, {})
@@ -149,7 +150,8 @@ locals {
   }
 
   communication = {
-    communication_services = try(var.communication.communication_services, {})
+    communication_services       = try(var.communication.communication_services, {})
+    email_communication_services = try(var.communication.email_communication_services, {})
   }
   purview = {
     purview_accounts = try(var.purview.purview_accounts, {})
