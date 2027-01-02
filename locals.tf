@@ -478,6 +478,7 @@ locals {
     cost_anomaly_alerts                       = try(var.shared_services.cost_anomaly_alerts, {})
     image_definitions                         = try(var.shared_services.image_definitions, {})
     log_analytics_storage_insights            = try(var.shared_services.log_analytics_storage_insights, {})
+    log_analytics_extensions                  = try(var.shared_services.log_analytics_extensions, {})
     monitor_autoscale_settings                = try(var.shared_services.monitor_autoscale_settings, {})
     monitor_action_groups                     = try(var.shared_services.monitor_action_groups, {})
     monitoring                                = try(var.shared_services.monitoring, {})
