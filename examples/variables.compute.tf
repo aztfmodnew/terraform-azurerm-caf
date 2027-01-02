@@ -162,3 +162,8 @@ variable "virtual_desktop_scaling_plans" {
   type    = any
   default = {}
 }
+
+variable "dev_centers" {
+  type    = any
+  default = {}
+}

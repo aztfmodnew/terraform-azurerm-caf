@@ -109,7 +109,8 @@ module "example" {
     chaos_studio = var.chaos_studio
   }
   communication = {
-    communication_services = var.communication_services
+    communication_services       = var.communication_services
+    email_communication_services = var.email_communication_services
   }
   compute = {
     aks_clusters                           = var.aks_clusters
@@ -144,6 +145,7 @@ module "example" {
     wvd_application_groups                 = var.wvd_application_groups
     wvd_host_pools                         = var.wvd_host_pools
     virtual_desktop_scaling_plans          = var.virtual_desktop_scaling_plans
+    dev_centers                            = var.dev_centers
     wvd_workspaces                         = var.wvd_workspaces
   }
   diagnostics = {
@@ -194,9 +196,11 @@ module "example" {
     }
   }
   data_protection = {
-    backup_vaults          = var.backup_vaults
-    backup_vault_policies  = var.backup_vault_policies
-    backup_vault_instances = var.backup_vault_instances
+    backup_vaults                     = var.backup_vaults
+    backup_vault_policies             = var.backup_vault_policies
+    backup_vault_instances            = var.backup_vault_instances
+    data_protection_resource_guards   = var.data_protection_resource_guards
+    data_protection_backup_extensions = var.data_protection_backup_extensions
   }
   messaging = {
     signalr_services                    = var.signalr_services
@@ -343,6 +347,7 @@ module "example" {
     consumption_budgets                       = var.consumption_budgets
     image_definitions                         = var.image_definitions
     log_analytics_storage_insights            = var.log_analytics_storage_insights
+    log_analytics_extensions                  = var.log_analytics_extensions
     management_locks                          = var.management_locks
     monitor_action_groups                     = var.monitor_action_groups
     monitor_autoscale_settings                = var.monitor_autoscale_settings

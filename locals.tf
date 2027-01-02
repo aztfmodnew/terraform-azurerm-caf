@@ -142,6 +142,7 @@ locals {
     wvd_application_groups                 = try(var.compute.wvd_application_groups, {})
     wvd_host_pools                         = try(var.compute.wvd_host_pools, {})
     virtual_desktop_scaling_plans          = try(var.compute.virtual_desktop_scaling_plans, {})
+    dev_centers                            = try(var.compute.dev_centers, {})
     wvd_workspaces                         = try(var.compute.wvd_workspaces, {})
     virtual_machines                       = try(var.compute.virtual_machines, {})
     virtual_machine_scale_sets             = try(var.compute.virtual_machine_scale_sets, {})
@@ -149,7 +150,8 @@ locals {
   }
 
   communication = {
-    communication_services = try(var.communication.communication_services, {})
+    communication_services       = try(var.communication.communication_services, {})
+    email_communication_services = try(var.communication.email_communication_services, {})
   }
   purview = {
     purview_accounts = try(var.purview.purview_accounts, {})
@@ -228,9 +230,11 @@ locals {
   }
 
   data_protection = {
-    backup_vaults          = try(var.data_protection.backup_vaults, {})
-    backup_vault_policies  = try(var.data_protection.backup_vault_policies, {})
-    backup_vault_instances = try(var.data_protection.backup_vault_instances, {})
+    backup_vaults                     = try(var.data_protection.backup_vaults, {})
+    backup_vault_policies             = try(var.data_protection.backup_vault_policies, {})
+    backup_vault_instances            = try(var.data_protection.backup_vault_instances, {})
+    data_protection_resource_guards   = try(var.data_protection.data_protection_resource_guards, {})
+    data_protection_backup_extensions = try(var.data_protection.data_protection_backup_extensions, {})
   }
 
   dynamic_app_settings_combined_objects = {
@@ -474,6 +478,7 @@ locals {
     cost_anomaly_alerts                       = try(var.shared_services.cost_anomaly_alerts, {})
     image_definitions                         = try(var.shared_services.image_definitions, {})
     log_analytics_storage_insights            = try(var.shared_services.log_analytics_storage_insights, {})
+    log_analytics_extensions                  = try(var.shared_services.log_analytics_extensions, {})
     monitor_autoscale_settings                = try(var.shared_services.monitor_autoscale_settings, {})
     monitor_action_groups                     = try(var.shared_services.monitor_action_groups, {})
     monitoring                                = try(var.shared_services.monitoring, {})

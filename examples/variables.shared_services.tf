@@ -111,3 +111,8 @@ variable "packer_build" {
   type    = any
   default = {}
 }
+
+variable "log_analytics_extensions" {
+  type    = any
+  default = {}
+}
