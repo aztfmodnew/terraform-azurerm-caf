@@ -121,6 +121,7 @@ module "example" {
     batch_pools                            = var.batch_pools
     bastion_hosts                          = var.bastion_hosts
     container_apps                         = var.container_apps
+    container_app_jobs                     = var.container_app_jobs
     container_app_dapr_components          = var.container_app_dapr_components
     container_app_environments             = var.container_app_environments
     container_app_environment_certificates = var.container_app_environment_certificates
@@ -326,25 +327,29 @@ module "example" {
   }
 
   shared_services = {
-    automations                    = var.automations
-    automation_powershell72_module = var.automation_powershell72_module
-    automation_schedules           = var.automation_schedules
-    automation_runbooks            = var.automation_runbooks
-    automation_log_analytics_links = var.automation_log_analytics_links
-    consumption_budgets            = var.consumption_budgets
-    image_definitions              = var.image_definitions
-    log_analytics_storage_insights = var.log_analytics_storage_insights
-    management_locks               = var.management_locks
-    monitor_action_groups          = var.monitor_action_groups
-    monitor_autoscale_settings     = var.monitor_autoscale_settings
-    monitoring                     = var.monitoring
-    monitor_metric_alert           = var.monitor_metric_alert
-    monitor_activity_log_alert     = var.monitor_activity_log_alert
-    monitor_private_link_scopes    = var.monitor_private_link_scopes
-    packer_build                   = var.packer_build
-    packer_service_principal       = var.packer_service_principal
-    recovery_vaults                = var.recovery_vaults
-    shared_image_galleries         = var.shared_image_galleries
+    automations                               = var.automations
+    automation_powershell72_module            = var.automation_powershell72_module
+    automation_schedules                      = var.automation_schedules
+    automation_runbooks                       = var.automation_runbooks
+    automation_log_analytics_links            = var.automation_log_analytics_links
+    consumption_budgets                       = var.consumption_budgets
+    image_definitions                         = var.image_definitions
+    log_analytics_storage_insights            = var.log_analytics_storage_insights
+    management_locks                          = var.management_locks
+    monitor_action_groups                     = var.monitor_action_groups
+    monitor_autoscale_settings                = var.monitor_autoscale_settings
+    monitoring                                = var.monitoring
+    monitor_metric_alert                      = var.monitor_metric_alert
+    monitor_activity_log_alert                = var.monitor_activity_log_alert
+    monitor_private_link_scopes               = var.monitor_private_link_scopes
+    monitor_data_collection_endpoints         = var.monitor_data_collection_endpoints
+    monitor_data_collection_rules             = var.monitor_data_collection_rules
+    monitor_data_collection_rule_associations = var.monitor_data_collection_rule_associations
+    monitor_workspaces                        = var.monitor_workspaces
+    packer_build                              = var.packer_build
+    packer_service_principal                  = var.packer_service_principal
+    recovery_vaults                           = var.recovery_vaults
+    shared_image_galleries                    = var.shared_image_galleries
   }
   storage = {
     netapp_accounts                 = var.netapp_accounts
