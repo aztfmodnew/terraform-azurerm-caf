@@ -62,6 +62,26 @@ variable "monitor_private_link_scopes" {
   default = {}
 }
 
+variable "monitor_data_collection_endpoints" {
+  type    = any
+  default = {}
+}
+
+variable "monitor_data_collection_rules" {
+  type    = any
+  default = {}
+}
+
+variable "monitor_data_collection_rule_associations" {
+  type    = any
+  default = {}
+}
+
+variable "monitor_workspaces" {
+  type    = any
+  default = {}
+}
+
 variable "log_analytics_storage_insights" {
   type    = any
   default = {}
