@@ -124,7 +124,7 @@ variable "settings" {
   }
 
   validation {
-    condition     = var.settings.public_network_access == null || contains(["Enabled", "Disabled"], var.settings.public_network_access)
+    condition     = var.settings.public_network_access == null ? true : contains(["Enabled", "Disabled"], var.settings.public_network_access)
     error_message = "settings.public_network_access must be 'Enabled' or 'Disabled' when specified."
   }
 }

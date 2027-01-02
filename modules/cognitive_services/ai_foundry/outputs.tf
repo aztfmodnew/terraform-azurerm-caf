@@ -28,3 +28,13 @@ output "projects" {
     }
   }
 }
+
+output "identity" {
+  description = "The managed identity block of the AI Foundry Hub."
+  value       = azurerm_ai_foundry.hub.identity
+}
+
+output "rbac_id" {
+  description = "The principal ID of the AI Foundry Hub system-assigned identity for CAF role_mapping."
+  value       = try(azurerm_ai_foundry.hub.identity[0].principal_id, null)
+}

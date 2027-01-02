@@ -37,7 +37,7 @@ resource "azurerm_virtual_desktop_scaling_plan" "scaling_plan" {
     content {
       hostpool_id = coalesce(
         host_pool.value.hostpool_id,
-        try(var.remote_objects.wvd_host_pools[coalesce(host_pool.value.lz_key, var.client_config.landingzone_key)][host_pool.value.host_pool_key].id, null)
+        try(var.remote_objects.wvd_host_pools[coalesce(host_pool.value.lz_key, try(var.client_config.landingzone_key, null))][host_pool.value.host_pool_key].id, null)
       )
       scaling_plan_enabled = host_pool.value.scaling_plan_enabled
     }
