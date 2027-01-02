@@ -15,9 +15,7 @@ resource "azurerm_databricks_workspace" "ws" {
   sku                                                 = coalesce(try(var.settings.sku, null), "standard")
   managed_resource_group_name                         = try(var.settings.managed_resource_group_name, null)
   load_balancer_backend_address_pool_id               = try(var.settings.load_balancer_backend_address_pool_id, null)
-  managed_services_cmk_key_vault_id                   = try(var.settings.managed_services_cmk_key_vault_id, null)
   managed_services_cmk_key_vault_key_id               = local.managed_services_cmk_key_vault_key_id
-  managed_disk_cmk_key_vault_id                       = try(var.settings.managed_disk_cmk_key_vault_id, null)
   managed_disk_cmk_key_vault_key_id                   = local.managed_disk_cmk_key_vault_key_id
   managed_disk_cmk_rotation_to_latest_version_enabled = try(var.settings.managed_disk_cmk_rotation_to_latest_version_enabled, null)
   customer_managed_key_enabled                        = coalesce(try(var.settings.customer_managed_key_enabled, null), false)

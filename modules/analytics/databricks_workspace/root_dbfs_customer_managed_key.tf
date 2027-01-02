@@ -5,7 +5,6 @@ resource "azurerm_databricks_workspace_root_dbfs_customer_managed_key" "root_dbf
 
   workspace_id     = azurerm_databricks_workspace.ws.id
   key_vault_key_id = local.root_dbfs_customer_managed_key_key_vault_key_id
-  key_vault_id     = try(each.value.key_vault_id, null)
 
   lifecycle {
     precondition {

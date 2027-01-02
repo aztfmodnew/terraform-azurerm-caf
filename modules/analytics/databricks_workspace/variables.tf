@@ -9,8 +9,8 @@ variable "settings" {
     - load_balancer_backend_address_pool_id - (Optional) Outbound load balancer backend pool ID for secure cluster connectivity.
     - customer_managed_key_enabled - (Optional) Enables managed storage customer-managed encryption; premium only. Defaults to false.
     - infrastructure_encryption_enabled - (Optional) Enables a secondary encryption layer; premium only. Defaults to false.
-    - managed_services_cmk_key_vault_id and managed_services_cmk_key_vault_key_id - (Optional) Key Vault and key IDs for managed services encryption.
-    - managed_disk_cmk_key_vault_id and managed_disk_cmk_key_vault_key_id - (Optional) Key Vault and key IDs for managed disk encryption.
+    - managed_services_cmk_key_vault_key_id - (Optional) Key Vault key ID for managed services encryption (selects the vault). `managed_services_cmk_key_vault_id` is deprecated and ignored (retained for backward compatibility).
+    - managed_disk_cmk_key_vault_key_id - (Optional) Key Vault key ID for managed disk encryption (selects the vault). `managed_disk_cmk_key_vault_id` is deprecated and ignored (retained for backward compatibility).
     - managed_services_cmk_key and managed_disk_cmk_key - (Optional) CAF key references resolved from remote_objects.keyvault_keys.
     - managed_disk_cmk_rotation_to_latest_version_enabled - (Optional) Enables automatic rotation of managed disk encryption keys.
     - public_network_access_enabled - (Optional) Allows public access to the workspace. Defaults to true.
@@ -20,7 +20,7 @@ variable "settings" {
     - network_security_group_rules_required - (Optional) AllRules, NoAzureDatabricksRules, or NoAzureServiceRules.
     - custom_parameters - (Optional) VNet injection, cluster connectivity, storage, and AML workspace settings.
     - enhanced_security_compliance - (Optional) Premium enhanced security and compliance settings.
-    - root_dbfs_customer_managed_key - (Optional) Creates the separate root DBFS customer-managed key resource. The workspace must have customer_managed_key_enabled=true and its Databricks storage identity must be authorized on the key.
+    - root_dbfs_customer_managed_key - (Optional) Creates the separate root DBFS customer-managed key resource. The workspace must have customer_managed_key_enabled=true and its Databricks storage identity must be authorized on the key. Its `key_vault_id` field is deprecated and ignored (retained for backward compatibility; `key_vault_key_id` or the CAF key reference selects the vault).
     - diagnostic_profiles - (Optional) Diagnostic settings profiles.
     - tags - (Optional) Additional resource tags.
     - timeouts - (Optional) Workspace create/read/update/delete timeouts. The existing 60-minute delete timeout is retained when omitted.

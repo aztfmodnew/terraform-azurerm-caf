@@ -44,12 +44,20 @@ resource "azurerm_role_assignment" "for_deferred" {
 
 output "role_assignment_targets" {
   description = "Resolved principal and scope targets for generic role assignments."
-  value = {
-    for key, value in local.roles_to_process : key => {
-      principal_id = value.object_id_resource_type == "object_ids" ? value.object_id_key_resource : value.object_id_lz_key == null ? local.services_roles[value.object_id_resource_type][var.current_landingzone_key][value.object_id_key_resource].rbac_id : local.services_roles[value.object_id_resource_type][value.object_id_lz_key][value.object_id_key_resource].rbac_id
-      scope        = value.scope_lz_key == null ? local.services_roles[value.scope_resource_key][var.current_landingzone_key][value.scope_key_resource].id : local.services_roles[value.scope_resource_key][value.scope_lz_key][value.scope_key_resource].id
-    } if contains(keys(local.services_roles), value.scope_resource_key)
-  }
+  value = merge(
+    {
+      for key, value in local.roles_to_process : key => {
+        principal_id = value.object_id_resource_type == "object_ids" ? value.object_id_key_resource : value.object_id_lz_key == null ? local.services_roles[value.object_id_resource_type][var.current_landingzone_key][value.object_id_key_resource].rbac_id : local.services_roles[value.object_id_resource_type][value.object_id_lz_key][value.object_id_key_resource].rbac_id
+        scope        = value.scope_lz_key == null ? local.services_roles[value.scope_resource_key][var.current_landingzone_key][value.scope_key_resource].id : local.services_roles[value.scope_resource_key][value.scope_lz_key][value.scope_key_resource].id
+      } if contains(keys(local.services_roles), value.scope_resource_key)
+    },
+    {
+      for key, value in local.roles_to_process : key => {
+        principal_id = value.object_id_resource_type == "object_ids" ? value.object_id_key_resource : value.object_id_lz_key == null ? local.services_roles[value.object_id_resource_type][var.current_landingzone_key][value.object_id_key_resource].rbac_id : local.services_roles[value.object_id_resource_type][value.object_id_lz_key][value.object_id_key_resource].rbac_id
+        scope        = value.scope_lz_key == null ? local.services_roles_deferred[value.scope_resource_key][var.current_landingzone_key][value.scope_key_resource].id : local.services_roles_deferred[value.scope_resource_key][value.scope_lz_key][value.scope_key_resource].id
+      } if contains(keys(local.services_roles_deferred), value.scope_resource_key)
+    }
+  )
 }
 
 resource "time_sleep" "azurerm_role_assignment_for" {
@@ -136,6 +144,7 @@ locals {
     storage_containers          = local.combined_objects_storage_containers
     storage_account_file_shares = local.combined_objects_storage_account_file_shares
     dynamic_keyvault_secrets    = local.dynamic_keyvault_secrets
+    cdn_frontdoor_profiles      = local.combined_objects_cdn_frontdoor_profiles
   }
 
 
@@ -195,26 +204,41 @@ locals {
     network_watchers                  = local.combined_objects_network_watchers
     networking                        = local.combined_objects_networking
     # postgresql_flexible_servers       = local.combined_objects_postgresql_flexible_servers
-    private_dns                = local.combined_objects_private_dns
-    proximity_placement_groups = local.combined_objects_proximity_placement_groups
-    public_ip_addresses        = local.combined_objects_public_ip_addresses
-    purview_accounts           = local.combined_objects_purview_accounts
-    recovery_vaults            = local.combined_objects_recovery_vaults
-    resource_groups            = local.combined_objects_resource_groups
-    route_tables               = local.combined_objects_route_tables
-    search_services            = local.combined_objects_search_services
-    service_plans              = local.combined_objects_service_plans
-    servicebus_namespaces      = local.combined_objects_servicebus_namespaces
-    servicebus_queues          = local.combined_objects_servicebus_queues
-    servicebus_topics          = local.combined_objects_servicebus_topics
-    storage_accounts           = local.combined_objects_storage_accounts
-    subscriptions              = local.combined_objects_subscriptions
-    synapse_workspaces         = local.combined_objects_synapse_workspaces
-    virtual_subnets            = local.combined_objects_virtual_subnets
-    wvd_application_groups     = local.combined_objects_wvd_application_groups
-    wvd_applications           = local.combined_objects_wvd_applications
-    wvd_host_pools             = local.combined_objects_wvd_host_pools
-    wvd_workspaces             = local.combined_objects_wvd_workspaces
+    private_dns                 = local.combined_objects_private_dns
+    proximity_placement_groups  = local.combined_objects_proximity_placement_groups
+    public_ip_addresses         = local.combined_objects_public_ip_addresses
+    purview_accounts            = local.combined_objects_purview_accounts
+    recovery_vaults             = local.combined_objects_recovery_vaults
+    resource_groups             = local.combined_objects_resource_groups
+    route_tables                = local.combined_objects_route_tables
+    search_services             = local.combined_objects_search_services
+    service_plans               = local.combined_objects_service_plans
+    servicebus_namespaces       = local.combined_objects_servicebus_namespaces
+    servicebus_queues           = local.combined_objects_servicebus_queues
+    servicebus_topics           = local.combined_objects_servicebus_topics
+    storage_accounts            = local.combined_objects_storage_accounts
+    subscriptions               = local.combined_objects_subscriptions
+    synapse_workspaces          = local.combined_objects_synapse_workspaces
+    virtual_subnets             = local.combined_objects_virtual_subnets
+    wvd_application_groups      = local.combined_objects_wvd_application_groups
+    wvd_applications            = local.combined_objects_wvd_applications
+    wvd_host_pools              = local.combined_objects_wvd_host_pools
+    wvd_workspaces              = local.combined_objects_wvd_workspaces
+    application_insights        = local.combined_objects_application_insights
+    container_app_environments  = local.combined_objects_container_app_environments
+    cosmos_dbs                  = local.combined_objects_cosmos_dbs
+    eventgrid_domains           = local.combined_objects_eventgrid_domains
+    eventgrid_topics            = local.combined_objects_eventgrid_topics
+    fabric_capacities           = local.combined_objects_fabric_capacities
+    grafana                     = local.combined_objects_grafana
+    managed_redis               = local.combined_objects_managed_redis
+    monitor_private_link_scopes = local.combined_objects_monitor_private_link_scopes
+    network_managers            = local.combined_objects_network_managers
+    network_security_perimeters = local.combined_objects_network_security_perimeters
+    private_dns_resolvers       = local.combined_objects_private_dns_resolvers
+    redis_caches                = local.combined_objects_redis_caches
+    signalr_services            = local.combined_objects_signalr_services
+    web_pubsubs                 = local.combined_objects_web_pubsubs
   }
 
   current_objects_log_analytics = tomap(
